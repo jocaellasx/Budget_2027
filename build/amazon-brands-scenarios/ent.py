@@ -2,12 +2,17 @@
 import json,collections
 src=open('/tmp/w/src/weekly_cf.py').read().split("wb=Workbook()")[0]
 OUT={}
-for N in ['0','100','50','20']:
+E0="E={'ONC':['BUG','TRU'],'KGP':['BUZ'],'BOB':['BOB']}"
+assert src.count(E0)==1
+for RG in ['','E','U']:
+  sfx='|'+RG if RG else ''
+  srcR=src.replace(E0,"E={'ONC':['BUG%s','TRU%s'],'KGP':['BUZ%s'],'BOB':['BOB%s']}"%((sfx,)*4))
+  for N in ['0','100','50','20']:
     g={'__name__':'x','N':N}
     import sys; sys.argv=['x',N]
-    exec(src,g)
+    exec(srcR,g)
     L,res,E,LINES=g['L'],g['res'],g['E'],g['LINES']
-    OUT[N]={}
+    OUT.setdefault(RG,{})[N]={}
     for e,bs in E.items():
         S=[L['sc'][N][b] for b in bs]
         pc3=sum(sum(s['pc3']) for s in S)
@@ -16,8 +21,26 @@ for N in ['0','100','50','20']:
         dpre=sum(s['open'][2]-s['pre'][11] for s in S)
         lines={l:sum(res[e][l]) for l in LINES}
         cash=sum(lines.values())
-        OUT[N][e]={'pc3':pc3,'dinv':dinv,'dar':dar,'dpre':dpre,'val':cash-pc3-dinv-dar-dpre,'cash':cash,
-                   'rec':sum(lines[l] for l in LINES[:4]),'mkt':sum(lines[l] for l in LINES[4:8]),'po':sum(lines[l] for l in LINES[8:])}
+        # monthly: P&L 7-vectors (scaled to ledger NR like the weekly file), balances, cash lines by month (week -> month of W/C+3 days; first week to Jan)
+        Mch=g['M'];PM=[[0.0]*7 for _ in range(12)]
+        for b in bs:
+            ch0=Mch[N][b];Sb=L['sc'][N][b];fb=sum(Sb['nr'])/(sum(ch0[c][m][1] for c in range(len(ch0)) for m in range(12)) or 1)
+            for c in range(len(ch0)):
+                for m in range(12):
+                    for i in range(7): PM[m][i]+=ch0[c][m][i]*fb
+        import datetime
+        wm=[max(0,min(11,((w+datetime.timedelta(days=3)).month-1) if (w+datetime.timedelta(days=3)).year==2027 else (0 if (w+datetime.timedelta(days=3)).year<2027 else 11))) for w in g['weeks']]
+        cm={k:[0.0]*12 for k in ('rec','mkt','po')}
+        for k,ls in (('rec',LINES[:4]),('mkt',LINES[4:8]),('po',LINES[8:])):
+            for l in ls:
+                for i,v in enumerate(res[e][l]): cm[k][wm[i]]+=v
+        inv=[sum(s['inv'][m] for s in S) for m in range(12)];ar=[sum(L['sc'][N][b]['ar'][m] for b in bs) for m in range(12)];pre=[sum(s['pre'][m] for s in S) for m in range(12)]
+        o_inv=sum(s['open'][1] for s in S);o_ar=sum(L['ar0'][b] for b in bs);o_pre=sum(s['open'][2] for s in S)
+        MO={'p':[[round(x) for x in r] for r in PM],'pc3':[round(sum(s['pc3'][m] for s in S)) for m in range(12)],
+            'dinv':[round((o_inv if m==0 else inv[m-1])-inv[m]) for m in range(12)],'dar':[round((o_ar if m==0 else ar[m-1])-ar[m]) for m in range(12)],
+            'dpre':[round((o_pre if m==0 else pre[m-1])-pre[m]) for m in range(12)],**{k:[round(x) for x in v] for k,v in cm.items()}}
+        OUT[RG][N][e]={'pc3':pc3,'dinv':dinv,'dar':dar,'dpre':dpre,'val':cash-pc3-dinv-dar-dpre,'cash':cash,
+                   'rec':sum(lines[l] for l in LINES[:4]),'mkt':sum(lines[l] for l in LINES[4:8]),'po':sum(lines[l] for l in LINES[8:]),'mo':MO}
 dn=json.load(open('/tmp/w/data/downside.json'))['down']
 DN={}
 for e,ls in dn.items():
@@ -27,5 +50,17 @@ for e,ls in dn.items():
         if k=='pos' and 'FXPC' in l['label']: k='fxpc'
         c[k]+=l['y27']*1000
     DN[e]=dict(c)
+    WK=json.load(open('/tmp/w/data/downside.json'))['WK']
+    import datetime as _d
+    mon=[(lambda t:(t.year,t.month))(_d.date.fromisoformat(w)+_d.timedelta(days=3)) for w in WK]
+    DM={}
+    for l in ls:
+        k=l['g']
+        if k=='pos' and 'FXPC' in l['label']: k='fxpc'
+        arr=DM.setdefault(k,[0.0]*12)
+        for i,v in enumerate(l.get('v',[])):
+            y,mm=mon[i]
+            if WK[i]>='2027-01-01' and WK[i]<'2028-01-01': arr[min(11,mm-1) if y==2027 else 11]+=v*1000
+    DN[e]['mo']={k:[round(x) for x in v] for k,v in DM.items()}
 json.dump({'m':OUT,'dn':DN,'asof':'Heroes Cash Flow, week of 14-Dec-26, Downside (Nexxus off), 2027'},open('/tmp/w/data/ent.json','w'))
-for e in DN: print(e,{k:round(v/1e3) for k,v in DN[e].items()},{k:round(v/1e3) for k,v in OUT['20'][e].items()})
+for e in DN: print(e,{k:round(v/1e3) for k,v in DN[e].items() if k!='mo'},{k:round(v/1e3) for k,v in OUT[''][  '20'][e].items() if k!='mo'})
