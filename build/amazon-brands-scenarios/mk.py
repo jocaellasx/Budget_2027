@@ -17,6 +17,7 @@ for _n,_bb in _L28['sc'].items():
     for _b,_A in _bb.items():
         DD['L28'][_n][_b]={k:[round(x) for x in _A[k]] for k in ['nr','pc3','dem','sal','inv','ar','pre','cash_po','cash_dep','cash_bal','cash_fd']}
         DD['L28'][_n][_b]['p28']=_A['p28']
+DD['ENT']=json.load(open('/tmp/w/data/ent.json'))
 d=json.dumps(DD,separators=(',',':')).replace('<','\\u003c')
 h=open('/tmp/w/web/head.html').read();a=open('/tmp/w/web/app.js').read()
 html=h+'<script>const D='+d+';</script>\n<script>\n'+a+'\n</script>\n</body>\n</html>\n'
