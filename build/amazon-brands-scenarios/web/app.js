@@ -290,6 +290,8 @@ function entData(n,cu){const f=(cu||S.cu)==="usd"?1:1/FX;const K=String(n);
 const ENTCF=[["Receipts",m=>m.rec,d=>d.cobros||0],["Marketing, fulfilment and commissions",m=>m.mkt,d=>d.mkt||0],["Purchases (POs, freight and duty)",m=>m.po,d=>d.pos||0]];
 const ENTDN=[["Logistics and 3PL","log"],["Opex paid in the entity","opex"],["Flexport financing (net)","fxpc"],["VAT","tax"],["Interest","int"],["Intercompany transfers","ic"],["Exceptionals","one"]];
 
+const ENTBR=[["Trading cash, model (Top 20, incl. Tutti Bambini PC3)","model","t"],["Downside still has the previous weekly file (receipts)","old","s"],["Opening receivables: Downside balances at 14-Dec vs model at 31-Dec","ar","s"],["Tutti Bambini: Downside cash vs model PC3","tut","s"],["Purchases: Downside vs model (Tutti stock, PO timing)","po","s"],["Marketing: Downside vs model","mkt","s"],["Trading cash, Downside","dn","T"]];
+function entBr(f){const B=D.ENT.br||{};return ENTBR.map(([l,k,cl])=>{const a=ENT.map(e=>((B[e[0]]||{})[k]||0)*f);return[l,[...a,a.reduce((s,v)=>s+v,0)],cl];});}
 function entMonth(n,cu,ee){const f=(cu||S.cu)==="usd"?1:1/FX;const K=String(n);const es=ee==="ALL"?ENT.map(e=>e[0]):[ee];
   const z12=()=>MN.map(()=>0);const A={p:MN.map(()=>z()),pc3:z12(),dinv:z12(),dar:z12(),dpre:z12(),rec:z12(),mkt:z12(),po:z12()};
   for(const e of es){const mo=D.ENT.m[S.rg||""][K][e].mo;mo.p.forEach((v,m)=>add(A.p[m],v,f));for(const k of ["pc3","dinv","dar","dpre","rec","mkt","po"])mo[k].forEach((v,m)=>A[k][m]+=v*f);}
@@ -349,6 +351,7 @@ function vEn(){const x=entData(S.n);const nm="FY27 "+snm(S.n);const sl=i=>"";
   for(const [l,k] of ENTDN)h+=tri(m=>0,d=>d[k]||0,"s",true).replace("{L}",l);
   h+=tri(m=>m.cashT,d=>Object.entries(d).reduce((s,[k,v])=>k==="mo"?s:s+v,0),"T").replace("{L}","Net cash 2027");
   h+=`</tbody></table></div></div>`;
+  h+=`<div class="blk"><h3>Bridge: model to Downside trading cash, Top 20</h3><div class="tw"><table><thead><tr><th>${sym()}k</th>${ENT.map(e=>`<th>${e[0]}</th>`).join("")}<th>Total</th></tr></thead><tbody>${entBr(x.f).map(([l,a,cl])=>`<tr class="${cl}"><td>${l}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
   $("main").innerHTML=h;draws=[];enBind();}
 function enBind(){const a=$("em"),b=$("ee");if(a)a.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.em=+v.dataset.v;render();});if(b)b.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.ee=v.dataset.v;render();});}
 function vF8(){
@@ -514,6 +517,7 @@ async function excel(){
       put("Trading cash",x.M.map((m,i)=>m.cash+x.TT[i].pc3),g_(d=>(d.cobros||0)+(d.mkt||0)+(d.pos||0)),"t");
       if(x.N){for(const [l,k] of ENTDN)put(l,null,x.N.map(d=>d[k]||0));
       put("Net cash 2027",x.M.map((m,i)=>m.cash+x.TT[i].pc3),x.N.map(d=>Object.entries(d).reduce((s,[k,v])=>k==="mo"?s:s+v,0)),"T");}
+      if(x.N){rr++;hdr(we,rr,["Bridge: model to Downside trading cash, Top 20",...ENT.map(e=>e[0]),"Total"]);rr++;for(const [l,a,cl] of entBr(x.f)){const row=we.getRow(rr);setv(row,[l,...a]);style(row,cl==="s"?"":cl,[NUM]);rr++;}}
       we.getColumn(1).width=44;for(let i=2;i<=13;i++)we.getColumn(i).width=14;}
     {const wm=sheet("Entities monthly",C.g2);title(wm,"Entities by month",`${cur} thousands, FY27 ${snm(S.n)}, ${S.rg?RGN[S.rg]:"all regions"}. Weeks of the cash flow allocated to the month of their Thursday.`);let rr=4;const sm=a=>a.reduce((s,v)=>s+v,0);
       for(const ee of ["ALL",...ENT.map(e=>e[0])]){const {A,DN}=entMonth(S.n,S.cu,ee);const P=A.p.map(v=>pl(v));const PT=pl(A.p.reduce((t,v)=>add(t,v),z()));
