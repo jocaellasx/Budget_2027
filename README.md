@@ -21,7 +21,7 @@ Los scripts con los que se generaron los datos y las páginas, tal como estaban 
 - `build/smo`: solo el forecast 2027 (`fc.py`, `page.js`). Los scripts originales del budget SMO no se conservaron; la página publicada y `smo_data.json` están completos en `artifacts/smo`.
 - `build/actuals-vs-rf`: pestaña "Actuals vs RF" de TB, iL Tutto y SMO (`build_avr.py` -> `avr.json`, `integrate.py` la inserta en cada `index.html`).
 - `build/management-accounts`: `v4-dashboard` (versión publicada), `netsuite` y `src` (extracción NetSuite).
-- `build/amazon-brands-scenarios`: datos (`build_data.py`, `ledger*.py`), `head.html` + `app.js` y parches sucesivos (`patch*.py`). Estaba en curso a 15-dic: puede haber cambios posteriores.
+- `build/amazon-brands-scenarios`: datos, `head.html` + `app.js` y parches sucesivos (`patch*.py`). Orden de ejecución: `alloc2.py`, `allocR.py`, `feeup.py`, `mk28.py`, `patchR.py`, `ledger28r.py`, otra vez `ledger28r.py` con `LK=0` y `OUT=data/ledger_nolist.json`, y `mk.py` (genera `index.html`). Los scripts usan rutas `/tmp/w/...` (data/, ns/, web/). En `data/` van los intermedios (`cons.pkl` del Consolidated 70, `.pkl` de Granular Output por marca, `alloc*.pkl`, ledgers); los Excel de entrada no.
 
 Los ficheros de entrada (Excel del budget, CSV y exportaciones de NetSuite) no están en el repositorio; los scripts apuntan a rutas de la carpeta del proyecto y de `/tmp`, así que para volver a ejecutarlos hay que ajustar esas rutas.
 
