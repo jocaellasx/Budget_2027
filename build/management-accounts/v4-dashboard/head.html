@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management accounts</title>
+<style>
+:root{--g:#3F5A3C;--g2:#5E7B5A;--sage:#7E9A78;--mint:#B9CDB3;--band:#EEF3EC;--cream:#C9BFAF;--cream2:#F4F0E9;--gold:#C9A66B;--ink:#2A2D28;--mut:#6F7469;--rule:#E4E1DA;--bg:#FBFAF7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Calibri,Arial,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,select{font:inherit;color:inherit}
+.hero{position:relative;height:230px;background:#ddd center 58%/cover no-repeat;transition:background-image .3s}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(38,56,36,.86) 0%,rgba(38,56,36,.62) 38%,rgba(38,56,36,.05) 75%)}
+.hin{position:absolute;left:40px;bottom:30px;z-index:1;color:#fff}
+.hin .k{font-size:12px;letter-spacing:.02em;opacity:.85;margin-bottom:6px}
+.hin h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:38px;margin:0 0 6px;line-height:1.05}
+.hin .s{font-family:Georgia,serif;font-size:16px;opacity:.92}
+.dl{position:absolute;right:32px;top:24px;z-index:1;display:flex;gap:8px}
+.dl button{background:rgba(255,255,255,.92);border:0;border-radius:4px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--g);cursor:pointer}
+.dl button:hover{background:#fff}.dl button:disabled{opacity:.6;cursor:wait}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:12px 40px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.tabs{display:flex;gap:2px;margin-right:auto}
+.tabs button{background:none;border:0;padding:8px 12px;font-size:14px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--g);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--cream);border-radius:4px;overflow:hidden}
+.seg button{background:#fff;border:0;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--cream)}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.bar select{border:1px solid var(--cream);background:#fff;border-radius:4px;padding:6px 8px;font-size:12px}
+.bar label{display:inline-flex;align-items:center;gap:7px;color:var(--mut);font-size:12px}
+main{padding:28px 40px 60px;max-width:1440px}
+h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 4px}
+h3{font-family:Georgia,serif;font-weight:400;font-size:16px;margin:0 0 10px}
+.per{font-family:Georgia,serif;font-size:16px;color:var(--mut);margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;margin:30px 0}
+.grid3{display:grid;grid-template-columns:1.2fr 1fr;gap:28px 40px;margin:30px 0}
+@media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr}.bar,main{padding-left:18px;padding-right:18px}.hin{left:18px}}
+.chart{width:100%;height:auto;display:block}
+.lg{display:flex;gap:16px;font-size:11px;color:var(--mut);margin:-4px 0 6px;flex-wrap:wrap}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.lg i.ln{height:2px;width:14px;vertical-align:3px;border-radius:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:600;color:#fff;background:var(--g2);padding:7px 10px;text-align:right;white-space:nowrap}
+th:first-child{text-align:left}
+thead tr.grp th{background:var(--g);font-size:11px;text-align:center;border-left:1px solid rgba(255,255,255,.25)}
+thead tr.grp th:first-child{border-left:0}
+td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+td:first-child{text-align:left}
+td.gl{border-left:1px solid var(--rule)}
+tr.b td{font-weight:600}
+tr.T td{font-weight:700;background:#E9E2D6;border-top:1px solid var(--g2)}
+td.cm{white-space:normal;text-align:left;font-size:11px;line-height:1.35;color:var(--mut);min-width:340px;max-width:480px}
+.blk{margin:0 0 26px}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+tr.t td{font-weight:600;background:var(--cream2);border-top:1px solid var(--cream)}
+tr.p td{background:var(--band);color:var(--g);font-size:12px;font-style:italic}
+tr.s td{color:var(--mut);font-size:12px}
+tr.s td:first-child{padding-left:24px}
+tr.i td:first-child{padding-left:22px}
+tr.x td:first-child{cursor:pointer}
+tr.x td:first-child:before{content:"+";display:inline-block;width:12px;color:var(--sage)}
+tr.x.open td:first-child:before{content:"-"}
+tr.sp td{border:0;height:10px;padding:0}
+.tw{overflow-x:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:4px;font-size:12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="hin"><div class="k">Heroes</div><h1>Management accounts</h1><div class="s" id="sub"></div></div>
+  <div class="dl"><button id="bx" type="button">Excel</button><button id="bp" type="button">PDF</button></div>
+</header>
+<nav class="bar">
+  <div class="tabs" id="vw">
+    <button data-v="sum" aria-pressed="true">Summary</button>
+    <button data-v="pl">P&amp;L</button>
+    <button data-v="rev">Revenue</button>
+    <button data-v="cf">Cash flow</button>
+  </div>
+  <div class="seg" id="sc"><button data-v="T">TTBG</button><button data-v="G">TTBG + Amazon brands</button></div>
+  <div class="seg" id="pe"><button data-v="M">Month</button><button data-v="Y">YTD</button><button data-v="F">Full year</button><button data-v="Q">Q1 2027</button></div>
+  <label id="lm">Month <select id="mo"></select></label>
+  <label id="lb">Business <select id="bz"></select></label>
+  <label id="le" hidden>Entity <select id="en"></select></label>
+</nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>

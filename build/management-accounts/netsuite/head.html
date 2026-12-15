@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Management accounts</title>
+<meta name="claude:search" content="Monthly management accounts pack built from NetSuite for a consumer brands group: P&L by business against budget, reforecast and prior year, revenue by channel, consolidated balance sheet and cash flow by legal entity, in GBP or USD. Selectors for business, month, period, comparison and currency, with Excel and PDF downloads. Also called a monthly reporting pack or board pack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1f2523;--mut:#6b736f;--faint:#9aa29e;--rule:#e3e6e4;--soft:#f4f6f4;--g:#446553;--g2:#758e77;--mint:#eaf0eb;--py:#c9d3cb;--t:#b77758}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.band{padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
+.wrap{max-width:1200px;margin:0 auto}
+header.band{padding-top:34px;padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-size:13px;color:var(--mut);font-weight:500;letter-spacing:.01em}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(30px,4.2vw,44px);line-height:1.05;margin:4px 0 0;letter-spacing:-.01em}
+.dl{display:flex;gap:18px}
+.lnk{background:none;border:0;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:var(--g);cursor:pointer;border-bottom:1px solid currentColor;min-height:32px}
+.lnk:hover{color:var(--ink)}.lnk[disabled]{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.ctl{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--rule);margin-top:26px}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:8px 0}
+.f{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}
+select{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:6px 18px 6px 0;min-height:38px;appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 7px) 17px,calc(100% - 3px) 17px;background-size:4px 4px;background-repeat:no-repeat}
+select:hover{border-bottom-color:var(--g)}
+.seg{display:inline-flex;gap:14px}
+.seg button{background:none;border:0;padding:8px 0;min-height:38px;font:inherit;font-size:14px;font-weight:500;color:var(--faint);cursor:pointer;border-bottom:2px solid transparent}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--g)}
+.seg button:hover{color:var(--ink)}
+.sep{width:1px;height:22px;background:var(--rule)}
+.cur{margin-left:auto}
+.cur .seg button[aria-pressed=true]{color:#fff;background:var(--g);border-bottom-color:var(--g);padding:0 10px;border-radius:2px}
+.cur .seg{gap:2px;border:1px solid var(--rule);border-radius:3px;padding:2px}
+.cur .seg button{padding:0 10px;min-height:30px;border-bottom:0}
+nav.views{display:flex;gap:30px;margin-top:30px;border-bottom:1px solid var(--rule);overflow-x:auto}
+nav.views button{border:0;background:none;padding:0 0 10px;font:inherit;font-size:15px;font-weight:500;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;min-height:40px}
+nav.views button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.lead{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:28px;margin:34px 0 8px;align-items:end}
+.lead .k{font-size:12.5px;color:var(--mut)}
+.lead .v{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(28px,3.2vw,38px);line-height:1.1;margin-top:4px}
+.lead div:first-child .v{font-size:clamp(38px,4.6vw,56px)}
+.lead .d{font-size:12.5px;color:var(--mut);margin-top:4px}
+@media(max-width:760px){.lead{grid-template-columns:1fr 1fr}}
+section.view{display:none;padding-bottom:56px}section.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;margin-top:10px}
+.grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;margin-top:10px}
+@media(max-width:980px){.grid2,.grid2b{grid-template-columns:minmax(0,1fr);gap:24px}}
+h2{font-family:"Source Serif 4",Georgia,serif;font-size:21px;font-weight:600;margin:34px 0 12px;letter-spacing:-.005em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:12px;color:var(--mut);font-weight:500;border-bottom:1px solid var(--ink);vertical-align:bottom;padding-top:0}
+thead th.grp{border-bottom:0;color:var(--ink);font-weight:600;text-align:center;padding-bottom:2px}
+tr.b td{font-weight:600}
+tr.tot td{border-top:1px solid var(--ink)}
+tr.hl td{background:var(--mint)}
+tr.p td{color:var(--mut);font-style:italic;font-size:12.5px;border-bottom-color:transparent;padding-top:0}
+tr.sub td{color:var(--mut);font-size:13px}
+tr.sub td:first-child{padding-left:18px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+tr.sel td{background:var(--mint)}
+td.x{cursor:pointer;user-select:none}
+td.x::after{content:"+";color:var(--g2);margin-left:8px;font-weight:500}
+td.x.open::after{content:"-"}
+td.c,th.c{border-left:1px solid var(--rule)}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--ink);font:11.5px Inter,Arial,sans-serif}
+svg .m{fill:var(--mut)}
+.leg{display:flex;gap:18px;font-size:12px;color:var(--mut);margin:-4px 0 6px;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.leg i.t{height:3px;vertical-align:2px;width:14px}
+.rows{display:grid;gap:9px;margin-top:4px}
+.rw{display:grid;grid-template-columns:130px minmax(0,1fr) 76px 52px;gap:12px;align-items:center;font-size:13.5px}
+.rw .bar{height:14px;position:relative}
+.rw .bar b{position:absolute;inset:0 auto 0 0;background:var(--g)}
+.rw .n{text-align:right;font-weight:600}.rw .s{text-align:right;color:var(--mut);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:3px;font-size:13px;display:none;z-index:9}
+footer{color:var(--faint);font-size:12px;padding-top:18px;padding-bottom:30px;border-top:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:12.5px}.rw{grid-template-columns:96px minmax(0,1fr) 64px 46px}.cur{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+<div><div class="eyebrow" id="eb">Heroes · Management accounts</div><h1 id="ttl">October 2026</h1></div>
+<div class="dl"><button class="lnk" id="bx" hidden>Excel</button><button class="lnk" id="bp" hidden>PDF</button></div>
+</div></header>
+<div class="ctl band"><div class="wrap">
+<label class="f" id="lbiz">Business <select id="sbiz"></select></label>
+<label class="f" id="lent" hidden>Entity <select id="sent"></select></label>
+<label class="f">Month <select id="smon"></select></label>
+<span class="sep" id="sep1"></span>
+<div class="seg" id="sper" role="group" aria-label="Period"><button data-v="M" aria-pressed="true">Month</button><button data-v="Q" aria-pressed="false">Quarter</button><button data-v="Y" aria-pressed="false">YTD</button></div>
+<span class="sep" id="sep2"></span>
+<div class="seg" id="scmp" role="group" aria-label="Compare"><button data-v="B" aria-pressed="true">vs Budget</button><button data-v="R" aria-pressed="false">vs Reforecast</button><button data-v="P" aria-pressed="false">vs Prior year</button></div>
+<div class="cur"><div class="seg" id="scur" role="group" aria-label="Currency"><button data-v="GBP" aria-pressed="true">GBP</button><button data-v="USD" aria-pressed="false">USD</button></div></div>
+</div></div>
+<main class="band"><div class="wrap">
+<nav class="views" role="tablist"><button data-v="sum" aria-selected="true">Summary</button><button data-v="pl" aria-selected="false">P&amp;L</button><button data-v="rev" aria-selected="false">Revenue</button><button data-v="cash" aria-selected="false">Cash flow</button><button data-v="bs" aria-selected="false">Balance sheet</button></nav>
+<div class="lead" id="kf"></div>
+<section class="view on" id="v-sum">
+<div class="grid2">
+<div><h2 id="t-biz">By business</h2><div class="scroll"><table id="tbiz"></table></div></div>
+<div><h2 id="t-ch1">Net revenue</h2><div class="leg" id="lg1"></div><svg id="c1" height="210"></svg><h2 id="t-ch2">Adjusted EBITDA</h2><svg id="c2" height="190"></svg></div>
+</div>
+</section>
+<section class="view" id="v-pl"><h2 id="t-pl">P&amp;L</h2><div class="scroll"><table id="tpl"></table></div></section>
+<section class="view" id="v-rev">
+<div class="grid2b">
+<div><h2 id="t-chb">Net revenue by channel</h2><div id="chb"></div><h2 id="t-gr">Net revenue bridge</h2><div class="scroll"><table id="tgr"></table></div></div>
+<div><h2 id="t-tch">Margin by channel</h2><div class="scroll"><table id="tch"></table></div></div>
+</div>
+<h2 id="t-nrm">Net revenue by business</h2><div class="scroll"><table id="tnrm"></table></div>
+</section>
+<section class="view" id="v-cash"><h2 id="t-cf">Cash flow</h2><div class="scroll"><table id="tcf"></table></div><div style="max-width:760px"><h2 id="t-cc">Closing cash</h2><svg id="c3" height="200"></svg></div></section>
+<section class="view" id="v-bs"><h2 id="t-bs">Balance sheet</h2><div class="scroll"><table id="tbs"></table></div></section>
+</div></main>
+<footer class="band"><div class="wrap" id="foot">Source: NetSuite. P&amp;L from HEROES Profit and Loss JS by brand; channel from PL by channel (monthly) GBP; balance sheet and entity cash flow from NetSuite statements, HTL Holdco consolidated. USD at NetSuite average rates (P&amp;L, cash flow) and month-end rates (balance sheet). Budget and reforecast from the management accounts file.</div></footer>
+<div class="toast" id="toast"></div>
+<script type="application/json" id="data">

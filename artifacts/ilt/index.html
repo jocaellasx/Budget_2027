@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>iL Tutto FY2027 Budget</title>
+<meta name="claude:search" content="iL Tutto FY2027 budget explorer for the team, in k GBP or k AUD. FY27 Budget by channel, region, customer and legal entity to PC3 against FY26 Actuals, marketing by customer, opex by line and supplier, and the brand P&amp;L. Stone, charcoal and tulip red layout with a nursery photo, like the budget slides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap">
+<style>
+/* VOICE: the iL Tutto budget slides made interactive, calm and financial
+   IDEA: the iltutto.com.au storefront (stone band, tulip logo, nursery photo) opening onto the numbers
+   PICTURE: original iL Tutto logo SVG + nursery photo band; charts in mocha #986A57 and sage, tulip red for emphasis
+   COLOUR and TYPE: white ground, charcoal #3A3A3A, tulip red #D51F35, taupe #BFAD9F, mocha #986A57, stone #E9E1D8/#F4F3F1, sage #A5BDAF; Nunito (stand-in for Sofia Pro Soft)
+   LAYOUT: hero band, sticky tab bar, one view at a time; tables scroll inside their own box */
+:root{color-scheme:light;
+  --bg:#FFFFFF;--panel:#FFFFFF;--ink:#121212;--head:#3A3A3A;--mut:#6A6C77;--line:#E9E1D8;--soft:#F4F3F1;
+  --g1:#986A57;--g2:#BFAD9F;--g3:#D9CCBF;--sage:#A5BDAF;--terra:#D51F35;--peach:#7E9C8B;--sand:#E9E1D8;--grey:#C9C4BE;
+  --fc:#F6EEE9;--fcink:#986A57;--good:#5E7F6E;--bad:#D51F35;
+  --body:"Nunito","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#1C1A19;--panel:#242120;--ink:#EEE9E4;--head:#E6DCD2;--mut:#A79F98;--line:#3A3532;--soft:#2C2826;
+  --g1:#C69580;--g2:#8F7F73;--g3:#5E534B;--sage:#7E9C8B;--terra:#F0566A;--peach:#9DBBA9;--sand:#6F6459;--grey:#5A5450;
+  --fc:#3A2C26;--fcink:#E2A88C;--good:#9DBBA9;--bad:#F0566A}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#1C1A19;--panel:#242120;--ink:#EEE9E4;--head:#E6DCD2;--mut:#A79F98;--line:#3A3532;--soft:#2C2826;
+  --g1:#C69580;--g2:#8F7F73;--g3:#5E534B;--sage:#7E9C8B;--terra:#F0566A;--peach:#9DBBA9;--sand:#6F6459;--grey:#5A5450;
+  --fc:#3A2C26;--fcink:#E2A88C;--good:#9DBBA9;--bad:#F0566A}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body);overflow-x:clip}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:270px;background:#F4F3F1;border-bottom:1px solid #E9E1D8}
+.hero .tx{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:28px max(20px,env(safe-area-inset-left,0px)) 28px max(28px,env(safe-area-inset-left,0px));color:#3A3A3A}
+.hero .lg{margin-bottom:auto}.hero .logo{display:block;width:150px;height:auto}.hero .logo .lt{fill:#3A3A3A}.hero .logo .es{fill:#686868}
+.hero h1{margin:0;font:400 clamp(30px,4vw,44px)/1.05 var(--body);letter-spacing:-.3px}
+.hero p{margin:0;font-size:13px;color:#6A6C77}
+.hero .ph{background:#CFC4B4 url(banner.jpg) center 45%/cover no-repeat;min-height:220px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero .ph{min-height:170px;order:-1}}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+nav .in{display:flex;align-items:center;gap:2px;overflow-x:auto;max-width:1360px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+nav a{color:var(--mut);text-decoration:none;font:500 14px var(--body);padding:14px 14px 11px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.on{color:var(--head);border-bottom-color:var(--head)}
+nav .u{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap;padding-left:12px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+main{max-width:1360px;margin:0 auto;padding:26px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+h2{font:400 30px/1.15 var(--body);margin:0 0 6px;color:var(--head);letter-spacing:-.2px;text-wrap:balance}
+section{background:var(--panel);border-top:1px solid var(--line);padding:18px 0 14px;margin:0 0 18px;min-width:0}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:10px}
+.sh h3{margin:0;font:600 16px var(--body);color:var(--head)}
+.src{color:var(--mut);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 14px}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f label{font-size:12px;color:var(--mut)}
+select{font:14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 26px 7px 9px;max-width:240px;min-height:36px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{font:500 13px var(--body);color:var(--mut);background:var(--panel);border:0;border-right:1px solid var(--line);padding:8px 12px;cursor:pointer;min-height:36px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--head);color:var(--panel)}
+.reset{font:500 13px var(--body);background:none;border:0;color:var(--terra);cursor:pointer;padding:8px 2px;text-decoration:underline}
+.sc{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th{font:500 12px var(--body);color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--head);white-space:nowrap;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child{min-width:170px;white-space:normal}
+td.l{text-align:left;color:var(--mut)}
+tr.b td{font-weight:600}
+tr.t td{border-top:1px solid var(--head)}
+tr.p td{color:var(--mut);font-size:12px}
+tr.p td:first-child{padding-left:18px}
+tr.n td:first-child{padding-left:18px}
+tr.s td{color:var(--mut);font-size:12px;padding-top:3px;padding-bottom:3px}
+tr.s td:first-child{padding-left:36px}
+th.fy,td.fy{background:var(--soft)}
+th.fct,td.fct{background:var(--fc)}
+th.fct{color:var(--fcink)}
+.tag{display:inline-block;font:600 10px var(--body);color:var(--fcink);background:var(--fc);border:1px solid var(--fcink);border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
+td.pos{color:var(--good)} td.neg{color:var(--bad)}
+tr.ck td:first-child{cursor:pointer;color:var(--head);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+tr.cat td{font-weight:600;background:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.legend i.ln{height:3px;border-radius:0}
+.legend i.fc{background:repeating-linear-gradient(45deg,var(--fcink) 0 2px,transparent 2px 5px);border:1px solid var(--fcink)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--body);fill:var(--mut);font-size:11px}
+svg .vl{fill:var(--ink);font-weight:500}
+svg .ax{stroke:var(--line)}
+.load{color:var(--mut);padding:40px 0}
+#sub h2{display:none}
+.hl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:0;margin:14px 0 22px;background:var(--soft)}
+.hl .big{padding:20px 24px;border-right:1px solid var(--panel)}
+.hl .big b{display:block;font:400 clamp(34px,4vw,48px)/1 var(--body);color:var(--head);letter-spacing:-.5px}
+.hl .big span{display:block;margin-top:8px;font-size:13px;color:var(--ink)}
+.hl .big em{font-style:normal;font-weight:600;color:var(--peach)}
+.hl .rest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.hl .rest div{padding:20px 18px;border-left:1px solid var(--panel)}
+.hl .rest b{display:block;font:400 26px/1.1 var(--body);color:var(--head)}
+.hl .rest span{display:block;margin-top:6px;font-size:12px;color:var(--mut)}
+@media(max-width:900px){.hl{grid-template-columns:minmax(0,1fr)}.hl .rest{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:0 0 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+.strip td,.strip th{text-align:right}
+.strip td:first-child,.strip th:first-child{min-width:0}
+nav .u .seg button{padding:5px 10px;min-height:30px;font-size:12px}
+</style><style>tr.n td:first-child{padding-left:18px}table.avr th.pc,table.avr td.pc{color:var(--mut);font-size:12px}table.avr tr.cat td{font-weight:600}</style></head><body>
+<header class="hero"><div class="tx"><div class="lg"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 71.5" role="img" aria-label="iL Tutto, Est. 2007"><g fill-rule="evenodd"><path fill="#D51F35" d="M65.6,23.4c8-.2,14.4-6.9,14.2-15-1.2.6-2.5,1.1-3.8,1.8-.8,5.3-4.4,12.2-10.5,12.3v-.6c7.2-.2,10.3-10,10.1-15.9,0-1.5-.2-3-.6-4.5-3.2,2-4.8,3.2-6.8,6.4-.7-3.9-1.8-5.2-4.8-7.7-2.6,2.4-3.8,4.8-5,8.1-1.6-2.300-4.2-4.6-6.5-6.2-.3,1.5-.4,3-.3,4.5.2,5.8,3.7,15.5,11,15.4v.6c-6.1.2-10-6.6-11.2-11.8-1.2-.6-2.6-1-3.8-1.6.2,8,7,14.4,15,14.2h3Z"/><g class="lt"><path d="M1,54.2v-18c0-.4.2-.7.6-.7h.7c.4,0,.7.2.7.7v18c0,.4-.2.7-.7.7h-.7c-.4,0-.6-.2-.6-.7"/><path d="M10.6,54.2v-25.9c0-.4.2-.7.6-.7h.7c.4,0,.7.2.7.7v24.8h12.5c.4,0,.6.2.6.7v.4c0,.4-.2.7-.6.7h-13.9c-.4,0-.6-.2-.6-.7"/><path d="M57.6,28.4v.4c0,.4-.2.7-.6.7h-9.4v24.8c0,.4-.2.7-.6.7h-.7c-.4,0-.7-.2-.7-.7v-24.8h-9.4c-.4,0-.7-.2-.7-.7v-.4c0-.4.2-.7.7-.7h20.8c.4,0,.6.2.6.7"/><path d="M57.1,46.7v-10.4c0-.4.2-.7.6-.7h.7c.4,0,.6.2.6.7v10.4c0,5.4,3.2,6.9,6.1,6.9s6.9-1.7,7-8.1v-9.2c0-.4.2-.7.7-.7h.7c.4,0,.7.2.7.7v18c0,.4-.2.7-.7.7h-.7c-.4,0-.7-.2-.7-.7v-3.7c-1.3,3.5-4.600,4.8-7.1,4.8-4.1,0-8-2.1-8-8.7"/><path d="M96,28.4v.4c0,.4-.2.7-.6.7h-9.4v24.8c0,.4-.2.7-.6.7h-.7c-.4,0-.7-.2-.7-.7v-24.8h-9.4c-.4,0-.7-.2-.7-.7v-.4c0-.4.2-.7.7-.7h20.8c.4,0,.6.2.6.7"/><path d="M119.2,28.4v.4c0,.4-.2.7-.6.7h-9.4v24.8c0,.4-.2.7-.6.7h-.7c-.4,0-.7-.2-.7-.7v-24.8h-9.4c-.4,0-.7-.2-.7-.7v-.4c0-.4.2-.7.7-.7h20.8c.4,0,.6.2.6.7"/><path d="M135.8,45.3c0-4.5-3.7-8.3-8.2-8.3s-8.2,3.8-8.2,8.3,3.7,8.3,8.2,8.3,8.2-3.7,8.2-8.3M117.4,45.3c0-5.6,4.6-10.1,10.2-10.1s10.2,4.6,10.2,10.1-4.6,10-10.2,10-10.2-4.5-10.2-10"/></g><path fill="#D51F35" d="M3.9,28.7c0,1-.9,1.9-1.9,1.9s-1.9-.8-1.9-1.9.9-1.9,1.9-1.9,1.9.8,1.9,1.9"/></g><g class="es"><path d="M43.4,70v1h-4.6v-7.6h4.5v1h-3.4v2.3h3v1h-3v2.2h3.5Z"/><path d="M45.9,69.5h1c0,.4.4.8.9.8s1-.3,1-.7-.3-.5-.7-.6l-.7-.2c-1-.3-1.4-.7-1.4-1.5s.8-1.5,1.8-1.5,1.8.5,1.8,1.5h-1c0-.4-.4-.6-.8-.6s-.8.3-.8.6.3.5.6.6l.8.2c1.1.3,1.3,1,1.3,1.5,0,1-1,1.6-2,1.6s-1.9-.6-2-1.7Z"/><path d="M55.3,66.8h-1.1v4.2h-1.1v-4.2h-.9v-.9h.9v-1.9h1.1v1.9h1.1v.9Z"/><path d="M57.4,70.4c0-.4.4-.7.8-.7s.8.3.8.7-.4.7-.8.7-.8-.3-.8-.7Z"/><path d="M70.5,70v1h-4.6v-.5l2.7-3.3c.4-.5.7-1.1.7-1.4,0-.7-.5-1.1-1.2-1.1s-1.2.4-1.3,1.1l-1-.2c.1-1.1,1-1.9,2.3-1.9s2.3.9,2.3,2.1-.4,1.3-.8,1.9l-1.9,2.3h2.8Z"/><path d="M73.2,67.4c0-2.1.5-3.7,2.6-3.7s2.6,1.7,2.6,3.7-.6,3.7-2.6,3.7-2.6-1.7-2.6-3.7ZM77.4,67.4c0-1.5-.3-2.7-1.5-2.7s-1.5,1.2-1.5,2.7.3,2.7,1.5,2.7,1.5-1.2,1.5-2.7Z"/><path d="M81.3,67.4c0-2.1.5-3.7,2.6-3.7s2.6,1.7,2.6,3.7-.5,3.7-2.6,3.7-2.6-1.7-2.6-3.7ZM85.4,67.4c0-1.5-.3-2.7-1.5-2.7s-1.5,1.2-1.5,2.7.3,2.7,1.5,2.7,1.5-1.2,1.5-2.7Z"/><path d="M94.1,63.8h0c0,0-3.8,7.2-3.8,7.2h-1.3l3.3-6.2h-3.2v-1h5Z"/><path d="M135.4,29.9h-.5v.7h.5c.3,0,.4-.2.4-.4s-.1-.4-.4-.4ZM136.2,30.3c0,.4-.2.7-.5.8l.6.9h-.5l-.6-.8h-.2v.8h-.4v-2.4h.9c.5,0,.8.4.8.8ZM135.3,32.6c1.1,0,2-.9,2-2s-.9-2-2-2-2,.9-2,2,.9,2,2,2ZM135.3,28.2c1.3,0,2.4,1.1,2.4,2.4s-1.1,2.4-2.4,2.4-2.4-1.1-2.4-2.4,1.1-2.4,2.4-2.4Z"/></g></svg></div><h1>FY2027 Budget</h1><p>k GBP or k AUD · FY26 Actuals = NetSuite Jan-Oct actual + Nov-Dec forecast <span class="tag" style="background:#E9E1D8;color:#986A57;border-color:#986A57">F</span> · FY27 Budget</p></div><div class="ph" role="img" aria-label="Nursery photo from the iL Tutto budget slide"></div></header>
+<nav><div class="in" id="nav"></div></nav>
+<main id="app"><div class="load">Loading budget data…</div></main>
+<script type="application/json" id="iltdata">{"bud":[["FX adjustment","Other","Australia","Heroes Australia Pty Ltd",-0.3664,-0.2697,-0.5711,-0.4759,-0.5711,-0.6345,-0.5711,-0.4759,-0.5949,-0.5948,-1.1897,-1.1421,0.1997,0.1469,0.3112,0.2593,0.3112,0.3458,0.3112,0.2593,0.3242,0.3242,0.6483,0.6224,0.0063,0.0046,0.0098,0.0081,0.0098,0.0109,0.0098,0.0081,0.0102,0.0102,0.0203,0.0195,0.0244,0.0179,0.038,0.0317,0.038,0.0422,0.038,0.0317,0.0396,0.0396,0.0791,0.076,0.0733,0.0539,0.1142,0.0952,0.1142,0.1269,0.1142,0.0952,0.119,0.119,0.2379,0.2284,-0.3664,-0.2697,-0.5711,-0.4759,-0.5711,-0.6345,-0.5711,-0.4759,-0.5949,-0.5948,-1.1897,-1.1421],["Website UK","DTC","UK","Tutti Frutti Direct Ltd",46.1409,33.9565,71.9079,59.9233,71.9079,79.8977,71.9079,59.9233,74.9041,74.9041,149.8082,143.8158,-21.6862,-15.9596,-33.7967,-28.1639,-33.7967,-37.5519,-33.7967,-28.1639,-35.2049,-35.2049,-70.4098,-67.5934,-4.1906,-3.8762,-4.8554,-4.5462,-4.8554,-5.0615,-4.8554,-4.5462,-4.9327,-4.9327,-6.8652,-6.7106,-3.6913,-2.7165,-5.7526,-4.7939,-5.7526,-6.3918,-5.7526,-4.7939,-5.9923,-5.9923,-11.9847,-11.5053,-9.2282,-6.7913,-14.3816,-11.9847,-14.3816,-15.9795,-14.3816,-11.9847,-14.9808,-14.9808,-29.9616,-28.7632,46.1409,33.9565,71.9079,59.9233,71.9079,79.8977,71.9079,59.9233,74.9041,74.9041,149.8082,143.8158],["Inventory adjustments","Other","Australia","Heroes Australia Pty Ltd",-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-6.1714,-8.5341,-8.2571,-8.479,-7.6341,-11.3198,-10.6181,-8.8374,-7.5214,-7.9693,-9.3792,-10.9341,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0],["Website AU","DTC","Australia","Heroes Australia Pty Ltd",638.5489,453.6202,650.3329,780.4719,481.3781,1054.9451,919.7609,562.2633,518.0289,505.834,849.6816,1082.4588,-268.8627,-187.5681,-271.9112,-327.1031,-200.7723,-440.7575,-387.2677,-232.9161,-216.6008,-211.0696,-355.8475,-454.2555,-14.6866,-14.5967,-17.28,-19.7919,-13.3941,-28.4272,-21.1545,-17.5768,-13.7557,-13.9566,-21.8651,-26.7376,-111.7461,-79.3835,-113.8083,-136.5826,-84.2412,-184.6154,-151.7605,-92.7734,-85.4748,-83.4626,-140.1975,-178.6057,-76.6259,-54.4344,-78.0399,-93.6566,-57.7654,-126.5934,-110.3713,-67.4716,-62.1635,-60.7001,-101.9618,-129.8951,638.5489,453.6202,650.3329,780.4719,481.3781,1054.9451,919.7609,562.2633,518.0289,505.834,849.6816,1082.4588],["Expos AU","DTC","Australia","Heroes Australia Pty Ltd",0.0,181.0196,100.9734,80.0462,100.9734,181.0196,0.0,201.9467,80.0462,100.9734,100.9734,80.0462,0.0,-79.6486,-44.4283,-35.2203,-44.4283,-79.6486,0.0,-88.8566,-35.2203,-44.4283,-44.4283,-35.2203,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-31.6784,-17.6703,-14.0081,-17.6703,-31.6784,0.0,-33.3212,-13.2076,-16.6606,-16.6606,-13.2076,-2.5118,-5.2271,-4.0264,-3.7125,-4.0264,-5.2271,-2.5118,-5.541,-3.7125,-4.0264,-4.0264,-3.7125,0.0,181.0196,100.9734,80.0462,100.9734,181.0196,0.0,201.9467,80.0462,100.9734,100.9734,80.0462],["Inventory adjustments","Other","UK","Tutti Frutti Direct Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.5236,-0.3854,-0.816,-0.68,-0.816,-0.9067,-0.816,-0.68,-0.8501,-0.8501,-1.7001,-1.6321,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["Baby Bunting","Wholesale","Australia","Heroes Australia Pty Ltd",104.4185,304.8505,304.8505,304.8505,304.8505,304.8505,304.8505,304.8505,304.8505,304.8505,304.8505,304.8505,-74.668,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,-217.9936,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-3.5117,-10.2525,-10.2525,-10.2525,-10.2525,-10.2525,-8.7879,-8.7879,-8.7879,-8.7879,-8.7879,-8.7879,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,116.6687,340.6151,340.6151,340.6151,340.6151,340.6151,340.6151,340.6151,340.6151,340.6151,340.6151,340.6151],["AU independents","Wholesale","Australia","Heroes Australia Pty Ltd",114.7084,158.2054,92.4346,42.2126,89.3981,116.9319,255.2936,134.1193,64.9452,159.5777,86.1182,75.1326,-68.825,-94.9232,-55.4607,-25.3276,-53.6388,-70.1591,-153.1762,-80.4716,-38.9671,-95.7466,-51.6709,-45.0795,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-9.1767,-12.6564,-7.3948,-3.377,-7.1518,-9.3545,-19.147,-10.0589,-4.8709,-11.9683,-6.4589,-5.6349,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,114.7084,158.2054,92.4346,42.2126,89.3981,116.9319,255.2936,134.1193,64.9452,159.5777,86.1182,75.1326],["International distributors","Wholesale","Australia","Heroes Australia Pty Ltd",35.5761,36.8056,0.0,0.0,35.5761,0.0,0.0,13.757,35.5761,0.0,0.0,35.5761,-28.4609,-29.4445,0.0,0.0,-28.4609,0.0,0.0,-11.0056,-28.4609,0.0,0.0,-28.4609,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,35.5761,36.8056,0.0,0.0,35.5761,0.0,0.0,13.757,35.5761,0.0,0.0,35.5761],["UK wholesale","Wholesale","UK","Tutti Frutti Direct Ltd",23.4568,17.2626,36.5561,30.4634,36.5561,40.6178,36.5561,30.4634,38.0792,38.0792,76.1585,73.1121,-15.7161,-11.5659,-24.4926,-20.4105,-24.4926,-27.214,-24.4926,-20.4105,-25.5131,-25.5131,-51.0262,-48.9851,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.9383,-0.6905,-1.4622,-1.2185,-1.4622,-1.6247,-1.4622,-1.2185,-1.5232,-1.5232,-3.0463,-2.9245,-4.6914,-3.4525,-7.3112,-6.0927,-7.3112,-8.1236,-7.3112,-6.0927,-7.6158,-7.6158,-15.2317,-14.6224,23.4568,17.2626,36.5561,30.4634,36.5561,40.6178,36.5561,30.4634,38.0792,38.0792,76.1585,73.1121]],"a26":[["Baby Bunting","Wholesale","Australia",28.4613,191.9681,237.8631,308.8639,381.2046,487.152,87.6009,280.6504,146.237,353.427,200.7909,231.1039,81.8354,191.5539,276.2579,326.3942,453.8751,570.4748,89.762,333.5259,179.4281,402.132,215.2382,250.1743,"Heroes Australia Pty Ltd"],["AU independents","Wholesale","Australia",88.5296,137.3968,81.4665,-9.7567,140.1873,114.9278,248.0859,124.675,73.8323,164.2344,113.2141,118.7829,88.5296,137.3968,81.4665,-9.7567,140.1873,114.9278,248.0859,124.675,73.8323,164.2344,113.2141,118.7829,"Heroes Australia Pty Ltd"],["Website AU","DTC","Australia",463.2793,332.7099,619.031,690.6315,368.2685,976.1818,714.5672,669.6982,504.2141,540.2648,1339.1838,728.7732,463.2793,332.7099,619.031,690.6315,368.2685,976.1818,714.5672,669.6982,504.2141,540.2648,1339.1838,728.7732,"Heroes Australia Pty Ltd"],["Inventory adjustments","Other","Australia",15.6453,0.0,-0.0627,1.0379,0.0,1.4066,0.4013,0.5444,0.4724,0.6193,0.0,0.0,15.6453,0.0,-0.0627,1.0379,0.0,1.4066,0.4013,0.5444,0.4724,0.6193,0.0,0.0,"Heroes Australia Pty Ltd"],["Baby Kingdom","Wholesale","Australia",20.8813,16.7513,5.0601,-0.4951,0.3748,-0.874,-0.2936,-0.3047,-0.3078,9.4457,0.0,0.0,20.8813,16.7513,5.0601,-0.4951,0.3748,-0.874,-0.2936,-0.3047,-0.3078,9.4457,0.0,0.0,"Heroes Australia Pty Ltd"],["International distributors","Wholesale","Australia",35.3153,0.0,0.0,1.2386,0.5338,14.2788,2.4476,0.0,0.0,13.7153,12.3459,12.3459,35.3153,0.0,0.0,1.2386,0.5338,14.2788,2.4476,0.0,0.0,13.7153,12.3459,12.3459,"Heroes Australia Pty Ltd"],["Website UK","DTC","UK",30.4596,17.0295,42.0354,19.3143,47.5452,58.8014,47.4153,15.3835,50.9647,26.4621,130.0255,187.0791,30.4596,17.0295,42.0354,19.3143,47.5452,58.8014,47.4153,15.3835,50.9647,26.4621,130.0255,187.0791,"Tutti Frutti Direct Ltd"],["UK wholesale","Wholesale","UK",0.0,0.0,0.0,0.0,0.0,0.0,2.6184,2.6614,2.9874,1.3567,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.6184,2.6614,2.9874,1.3567,0.0,0.0,"Tutti Frutti Direct Ltd"],["Expos AU","DTC","Australia",89.3407,205.0551,53.1338,81.442,129.839,84.2151,43.8906,72.7073,63.4519,126.0913,32.8873,52.5356,89.3407,205.0551,53.1338,81.442,129.839,84.2151,43.8906,72.7073,63.4519,126.0913,32.8873,52.5356,"Heroes Australia Pty Ltd"]],"opex":[["Salaries","Salaries","Heroes Australia Pty Ltd",-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962],["Systems & Software","Cin7 Omni","Heroes Australia Pty Ltd",-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427,-1.0427],["Systems & Software","Klaviyo","Heroes Australia Pty Ltd",-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204,-0.6204],["Systems & Software","Xero","Heroes Australia Pty Ltd",-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968,-0.4968],["Audit & Tax Compliance","Airwallex Expense","Heroes Australia Pty Ltd",0.3114,0.3114,0.3114,0.3114,0.3114,0.3114,0.3114,0.3114,0.3114,0.3114,0.3114,0.3114],["Audit & Tax Compliance","Grant Thornton UK LLP","Heroes Australia Pty Ltd",-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232,-0.5232],["Audit & Tax Compliance","Inside Running","Heroes Australia Pty Ltd",-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417,-0.1417],["Insurance","BJS Insurance Brokers Pty Ltd","Heroes Australia Pty Ltd",-0.2093,-0.2129,-0.2166,-0.2166,-0.2166,-0.2166,-0.2166,-0.2166,-0.2166,-0.2166,-0.2166,-0.2166],["Insurance","DXC Claims Management Services","Heroes Australia Pty Ltd",-1.7129,-1.7129,-1.7129,-1.7129,-1.7129,-1.7129,-1.7728,-1.7728,-1.7728,-1.7728,-1.7728,-1.7728],["Insurance","Icare Insurance","Heroes Australia Pty Ltd",0.0,0.0,0.0,-0.1963,-0.1963,-0.1963,-0.1963,-0.1963,-0.1963,-0.1963,-0.1963,-0.1963],["Insurance","Insurance HAP","Heroes Australia Pty Ltd",-1.5547,-1.5547,-1.6091,-1.6091,-1.6091,-1.6091,-1.6091,-1.6091,-1.6091,-1.6091,-1.6091,-1.6091],["3PL & Warehouse","CRL Express","Heroes Australia Pty Ltd",-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021],["Bank Charges","Bank fee","Heroes Australia Pty Ltd",-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245],["Bank Charges","Bank fee","Onco Group Ltd",0.0,0.0,0.067,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["Office","Airwallex Expense","Heroes Australia Pty Ltd",-0.4071,-0.0523,-0.487,-0.478,-0.4637,-0.5283,-0.4637,-0.4637,-0.4637,-0.4637,-0.4637,-0.4637],["Office","Amazon - UK 001","Heroes Australia Pty Ltd",-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262,-0.0262],["Office","Augment Technologies","Heroes Australia Pty Ltd",-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497,-0.0497],["Office","Aussie Broadband","Heroes Australia Pty Ltd",-0.098,-0.098,-0.098,-0.098,-0.098,-0.098,-0.098,-0.098,-0.098,-0.098,-0.098,-0.098],["Office","Miscellaneous expenses","Heroes Australia Pty Ltd",-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196,-0.0196],["Office","ORB Nominees Pty Ltd","Heroes Australia Pty Ltd",-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987,-1.0987],["Office","Property Projects","Heroes Australia Pty Ltd",-1.0464,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["Office","Red Energy","Heroes Australia Pty Ltd",0.0,-0.2784,0.0,0.0,-0.1481,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["Office","The Leather Doctor","Heroes Australia Pty Ltd",-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338,-4.5338],["Other Cost","Adobe Systems Pty Ltd","Heroes Australia Pty Ltd",-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954,-0.1954],["Other Cost","Airwallex Expense","Heroes Australia Pty Ltd",-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664,-0.6664],["Other Cost","Figma, Inc.","Heroes Australia Pty Ltd",-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628,-0.0628],["Other Cost","GoCardless","Heroes Australia Pty Ltd",-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944,-0.1944],["Other Cost","Gorgias Inc","Heroes Australia Pty Ltd",-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343,-0.9343],["Other Cost","I=change","Heroes Australia Pty Ltd",-1.439,-1.439,-1.439,-1.439,-1.439,-1.439,-1.439,-1.439,-1.439,-1.439,-1.439,-1.439],["Other Cost","Klaviyo Inc","Heroes Australia Pty Ltd",-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456,-1.2456],["Other Cost","Microsoft","Heroes Australia Pty Ltd",-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537,-0.2537],["Other Cost","Midjourney Inc","Heroes Australia Pty Ltd",-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228,-0.6228],["Other Cost","Miscellaneous expenses","Heroes Australia Pty Ltd",-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139,-0.3139],["Other Cost","One Fine Collective (OFC)","Heroes Australia Pty Ltd",-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682,-0.3682],["Other Cost","Semrush Inc.","Heroes Australia Pty Ltd",-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192,-0.1192],["Other Cost","Ventraip Australia","Heroes Australia Pty Ltd",0.0,0.0,-0.0123,-0.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["Other Cost","Xero Australia Pty Ltd","Heroes Australia Pty Ltd",-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877,-0.0877],["Other Cost","Yotpo Ltd.","Heroes Australia Pty Ltd",-1.5619,0.0,0.0,-1.5619,0.0,0.0,-1.5619,0.0,0.0,-1.5619,0.0,0.0],["Other Marketing","SBM Melbourne Pty Ltd","Heroes Australia Pty Ltd",-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908],["Professional & Consultancy","Gina McGifford","Heroes Australia Pty Ltd",0.0,-0.9522,-0.4761,-0.4761,-0.4761,-0.9522,0.0,-0.9522,-0.4761,-0.4761,-0.4761,-0.4761],["Professional & Consultancy","Guest Distributors","Heroes Australia Pty Ltd",-0.872,-0.872,-0.872,-0.872,-0.872,-0.872,-0.872,-0.872,-0.872,-0.872,-0.872,-0.872],["Travel & Entertainment","T&E - Accomodation","Heroes Australia Pty Ltd",-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422,-2.6422],["Travel & Entertainment","T&E - Entertainment","Heroes Australia Pty Ltd",-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436,-0.9436],["Travel & Entertainment","T&E - Travel expenses","Heroes Australia Pty Ltd",-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361,-0.4361]],"sub":[["Baby Bunting","VIC Distribution Centre","Heroes Australia Pty Ltd",88.3219,169.9489,269.0775,320.2288,439.7217,559.3247,98.6361,316.3123,152.7314,386.6636,0.0,0.0,88.3219,169.9489,269.4032,325.0837,439.7217,559.3247,98.6361,316.3123,152.7314,386.6636,0.0,0.0],["Baby Bunting","Stores","Heroes Australia Pty Ltd",-2.3689,-1.1284,-5.3856,-3.5169,-2.5867,-3.5366,-2.7593,-3.1448,-3.8152,-3.1217,0.0,0.0,-2.3689,-1.1284,-5.3856,-3.5169,-2.5867,-3.5366,-2.7593,-3.1448,-3.8152,-3.1217,0.0,0.0],["AU independents","Baby Today - Mackay","Heroes Australia Pty Ltd",1.4965,3.4292,0.0,3.5706,1.5293,0.0,1.5293,1.5875,1.0982,1.4895,0.0,0.0,1.4965,3.4292,0.0,3.5706,1.5293,0.0,1.5293,1.5875,1.0982,1.4895,0.0,0.0],["AU independents","Babi Collective","Heroes Australia Pty Ltd",2.3731,2.3186,5.0724,2.4021,0.9307,0.949,5.8376,2.0861,0.0,3.1406,0.0,0.0,2.3731,2.3186,5.0724,2.4021,0.9307,0.949,5.8376,2.0861,0.0,3.1406,0.0,0.0],["Website AU","Refunds and manual orders","Heroes Australia Pty Ltd",-0.8043,-0.623,-1.2255,-2.1244,-1.3075,0.0,-1.0834,-0.6635,-0.9603,-1.7797,0.0,0.0,-0.8043,-0.623,-1.2255,-2.1244,-1.3075,0.0,-1.0834,-0.6635,-0.9603,-1.7797,0.0,0.0],["Baby Bunting","Head office","Heroes Australia Pty Ltd",-90.833,7.9492,-26.8396,-13.2066,-34.7661,-57.34,8.8269,-15.3682,-0.385,-2.0101,0.0,0.0,-0.1686,17.3516,12.2404,4.8275,16.74,16.2313,8.8269,0.9369,14.8087,12.5136,0.0,0.0],["Inventory adjustments","Unassigned (journals)","Heroes Australia Pty Ltd",15.6453,0.0,-0.0627,1.0379,0.0,1.4066,0.4013,0.5444,0.4724,0.6193,0.0,0.0,15.6453,0.0,-0.0627,1.0379,0.0,1.4066,0.4013,0.5444,0.4724,0.6193,0.0,0.0],["AU independents","Banana Baby","Heroes Australia Pty Ltd",1.1583,0.0,0.9778,1.2908,0.0,0.8376,1.1501,1.0491,2.9909,2.1668,0.0,0.0,1.1583,0.0,0.9778,1.2908,0.0,0.8376,1.1501,1.0491,2.9909,2.1668,0.0,0.0],["AU independents","Sweet Lullabies","Heroes Australia Pty Ltd",0.4161,0.2814,0.0,0.3992,0.2828,0.0,1.308,0.0,0.8544,1.4282,0.0,0.0,0.4161,0.2814,0.0,0.3992,0.2828,0.0,1.308,0.0,0.8544,1.4282,0.0,0.0],["AU independents","Whole Bubs","Heroes Australia Pty Ltd",17.834,7.7576,4.2363,3.453,7.1758,11.6012,5.1086,10.3088,15.2383,12.5854,0.0,0.0,17.834,7.7576,4.2363,3.453,7.1758,11.6012,5.1086,10.3088,15.2383,12.5854,0.0,0.0],["AU independents","AdoreU","Heroes Australia Pty Ltd",6.7083,2.2653,6.5908,6.1486,7.5133,9.172,6.8048,8.6435,3.2371,5.2757,0.0,0.0,6.7083,2.2653,6.5908,6.1486,7.5133,9.172,6.8048,8.6435,3.2371,5.2757,0.0,0.0],["AU independents","Baby Junction - SA","Heroes Australia Pty Ltd",2.7163,1.4961,0.8801,3.2494,0.0405,0.3974,-0.4169,2.3242,0.0,0.0,0.0,0.0,2.7163,1.4961,0.8801,3.2494,0.0405,0.3974,-0.4169,2.3242,0.0,0.0,0.0,0.0],["Website AU","Shopify AU","Heroes Australia Pty Ltd",553.4244,553.8956,679.3672,775.2027,499.4361,1060.6361,759.8317,743.7934,567.3742,670.1737,0.0,0.0,553.4244,553.8956,679.3672,775.2027,499.4361,1060.6361,759.8317,743.7934,567.3742,670.1737,0.0,0.0],["Baby Bunting","Unassigned (journals)","Heroes Australia Pty Ltd",33.3413,15.1985,1.0108,5.3585,-21.1643,-11.2961,-17.1028,-17.1489,-2.2942,-28.1048,0.0,0.0,-3.9489,5.3819,0.0,0.0,0.0,-1.5445,-14.9418,19.4215,15.7032,6.0765,0.0,0.0],["AU independents","Other","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.1847,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.1847,0.0,0.0,0.0,0.0],["Baby Kingdom","Alexandria","Heroes Australia Pty Ltd",3.8953,10.2785,1.9667,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.8953,10.2785,1.9667,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["AU independents","TtN Baby Warehouse","Heroes Australia Pty Ltd",1.1786,1.8532,0.7142,0.8944,0.852,0.8586,0.2829,1.0846,1.9845,0.0,0.0,0.0,1.1786,1.8532,0.7142,0.8944,0.852,0.8586,0.2829,1.0846,1.9845,0.0,0.0,0.0],["AU independents","Baby Little Planet","Heroes Australia Pty Ltd",53.2045,52.0826,54.7859,0.5516,55.6306,40.5791,95.3701,92.133,29.3903,76.9754,0.0,0.0,53.2045,52.0826,54.7859,0.5516,55.6306,40.5791,95.3701,92.133,29.3903,76.9754,0.0,0.0],["Baby Kingdom","Chullora","Heroes Australia Pty Ltd",16.986,6.4728,3.0934,-0.4951,0.3748,-0.874,-0.2936,-0.3047,-0.3078,9.4457,0.0,0.0,16.986,6.4728,3.0934,-0.4951,0.3748,-0.874,-0.2936,-0.3047,-0.3078,9.4457,0.0,0.0],["International distributors","Sunbeam Company Limited","Heroes Australia Pty Ltd",35.3153,0.0,0.0,0.0,0.0,13.8369,0.0,0.0,0.0,13.8586,0.0,0.0,35.3153,0.0,0.0,0.0,0.0,13.8369,0.0,0.0,0.0,13.8586,0.0,0.0],["AU independents","Baby Road","Heroes Australia Pty Ltd",-0.3319,26.4492,0.0,-0.3498,0.0,-0.4165,24.4182,-0.3477,0.0,28.6746,0.0,0.0,-0.3319,26.4492,0.0,-0.3498,0.0,-0.4165,24.4182,-0.3477,0.0,28.6746,0.0,0.0],["Website UK","Shopify UK","Tutti Frutti Direct Ltd",0.0,0.0,0.0,3.2346,3.7945,2.6927,0.4199,0.0,0.795,0.0,0.0,0.0,0.0,0.0,0.0,3.2346,3.7945,2.6927,0.4199,0.0,0.795,0.0,0.0,0.0],["AU independents","Babyland - W.A","Heroes Australia Pty Ltd",-0.6638,25.4747,1.196,4.4363,0.0,-0.3481,61.0218,-0.3477,5.8969,0.0,0.0,0.0,-0.6638,25.4747,1.196,4.4363,0.0,-0.3481,61.0218,-0.3477,5.8969,0.0,0.0,0.0],["AU independents","Serenity Kids","Heroes Australia Pty Ltd",2.4396,3.833,4.3326,6.5779,4.9257,6.7265,35.4455,0.5563,0.0,25.1226,0.0,0.0,2.4396,3.833,4.3326,6.5779,4.9257,6.7265,35.4455,0.5563,0.0,25.1226,0.0,0.0],["Website UK","iL Tutto UK website","Tutti Frutti Direct Ltd",30.4596,17.0295,20.4561,15.9871,24.0876,55.8461,42.5554,14.8177,49.4046,22.9099,0.0,0.0,30.4596,17.0295,20.4561,15.9871,24.0876,55.8461,42.5554,14.8177,49.4046,22.9099,0.0,0.0],["AU independents","Baby Gallery","Heroes Australia Pty Ltd",0.0,2.9103,2.1989,0.3992,0.4742,1.4609,3.6096,1.7782,3.532,3.7572,0.0,0.0,0.0,2.9103,2.1989,0.3992,0.4742,1.4609,3.6096,1.7782,3.532,3.7572,0.0,0.0],["Website AU","Unassigned (journals)","Heroes Australia Pty Ltd",0.0,-15.5076,-5.9768,-1.0047,-0.0211,-0.2392,-0.2905,-0.7244,1.2521,-2.0379,0.0,0.0,0.0,-15.5076,-5.9768,-1.0047,-0.0211,-0.2392,-0.2905,-0.7244,1.2521,-2.0379,0.0,0.0],["AU independents","My Baby Cairns","Heroes Australia Pty Ltd",0.0,4.473,0.0,0.0,0.0,0.0,1.9328,1.8737,3.5397,0.0,0.0,0.0,0.0,4.473,0.0,0.0,0.0,0.0,1.9328,1.8737,3.5397,0.0,0.0,0.0],["AU independents","Kiddie Country","Heroes Australia Pty Ltd",0.0,0.2403,0.0,1.1646,2.747,2.2558,0.9912,1.7606,0.0,0.0,0.0,0.0,0.0,0.2403,0.0,1.1646,2.747,2.2558,0.9912,1.7606,0.0,0.0,0.0,0.0],["AU independents","Little Rompers NT","Heroes Australia Pty Ltd",0.0,2.5323,0.0,3.4505,2.229,0.0,2.9825,0.0,2.3019,3.4824,0.0,0.0,0.0,2.5323,0.0,3.4505,2.229,0.0,2.9825,0.0,2.3019,3.4824,0.0,0.0],["Website UK","TFDL exhibition orders","Tutti Frutti Direct Ltd",0.0,0.0,21.5793,0.9817,19.6632,0.2625,4.44,0.5658,1.5642,4.1462,0.0,0.0,0.0,0.0,21.5793,0.9817,19.6632,0.2625,4.44,0.5658,1.5642,4.1462,0.0,0.0],["AU independents","Baby Train","Heroes Australia Pty Ltd",0.0,0.0,0.4815,3.2287,0.9209,4.2659,1.147,0.0,4.4155,0.3257,0.0,0.0,0.0,0.0,0.4815,3.2287,0.9209,4.2659,1.147,0.0,4.4155,0.3257,0.0,0.0],["AU independents","Unassigned (journals)","Heroes Australia Pty Ltd",0.0,0.0,0.0,-50.624,48.4802,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-50.624,48.4802,0.0,0.0,0.0,0.0,0.0,0.0,0.0],["Website UK","Unassigned (journals)","Tutti Frutti Direct Ltd",0.0,0.0,0.0,-0.8891,0.0,0.0,0.0,0.0,-0.799,-0.594,0.0,0.0,0.0,0.0,0.0,-0.8891,0.0,0.0,0.0,0.0,-0.799,-0.594,0.0,0.0],["International distributors","Australian Baby Wearing Association","Heroes Australia Pty Ltd",0.0,0.0,0.0,1.2386,0.5338,0.442,0.4411,0.0,0.0,-0.1433,0.0,0.0,0.0,0.0,0.0,1.2386,0.5338,0.442,0.4411,0.0,0.0,-0.1433,0.0,0.0],["AU independents","The Sleep Store","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,6.4554,36.5885,-0.4371,0.0,-0.6473,-0.1898,0.0,0.0,0.0,0.0,0.0,0.0,6.4554,36.5885,-0.4371,0.0,-0.6473,-0.1898,0.0,0.0],["International distributors","Recliners India Pvt. Ltd","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,0.0,2.0066,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0066,0.0,0.0,0.0,0.0,0.0],["UK wholesale","Wayfair (UK) Ltd","Tutti Frutti Direct Ltd",0.0,0.0,0.0,0.0,0.0,0.0,2.6184,2.6614,2.5546,1.3567,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.6184,2.6614,2.5546,1.3567,0.0,0.0],["UK wholesale","Other","Tutti Frutti Direct Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4328,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4328,0.0,0.0,0.0],["Website AU","Expos reclassed to Expos AU","Heroes Australia Pty Ltd",-89.3407,-205.0551,-53.1338,-81.442,-129.839,-84.2151,-43.8906,-72.7073,-63.4519,-126.0913,0.0,0.0,-89.3407,-205.0551,-53.1338,-81.442,-129.839,-84.2151,-43.8906,-72.7073,-63.4519,-126.0913,0.0,0.0],["Expos AU","Expos (AP reforecast)","Heroes Australia Pty Ltd",89.3407,205.0551,53.1338,81.442,129.839,84.2151,43.8906,72.7073,63.4519,126.0913,0.0,0.0,89.3407,205.0551,53.1338,81.442,129.839,84.2151,43.8906,72.7073,63.4519,126.0913,0.0,0.0],["Baby Bunting","Nov-Dec forecast","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,200.7909,231.1039,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,215.2382,250.1743],["AU independents","Nov-Dec forecast","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,113.2141,118.7829,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,113.2141,118.7829],["Website AU","Nov-Dec forecast","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1339.1838,728.7732,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1339.1838,728.7732],["International distributors","Nov-Dec forecast","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,12.3459,12.3459,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,12.3459,12.3459],["Website UK","Nov-Dec forecast","Tutti Frutti Direct Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,130.0255,187.0791,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,130.0255,187.0791],["Expos AU","Nov-Dec forecast","Heroes Australia Pty Ltd",0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,32.8873,52.5356,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,32.8873,52.5356]],"pl":{"Net revenue":{"25":[1364.923,728.7879,1100.7363,1010.8699,739.963,1664.4801,530.8737,1102.7873,824.4447,1050.6939,1039.5875,1426.2956],"26":[771.9124,900.9108,1038.5274,1092.2764,1067.9533,1736.0894,1146.7336,1166.0154,841.8521,1235.6166,1828.4475,1330.6206],"27":[962.4831,1185.4507,1256.4843,1297.4921,1120.069,1777.628,1587.7979,1306.8475,1115.8354,1183.624,1566.4006,1793.85]},"Cost of goods":{"25":[-810.802,-368.2749,-639.8185,-552.1904,-437.7962,-804.3258,-188.2905,-741.2308,-424.6784,-642.4881,-586.339,-748.3017],"26":[-437.5175,-485.9737,-480.2117,-570.6038,-612.1502,-921.0406,-594.3225,-627.4093,-423.87,-690.8063,-841.4635,-665.171],"27":[-484.7142,-645.8761,-656.8451,-663.1188,-611.7222,-885.2056,-827.8498,-689.076,-606.0081,-638.4513,-801.8073,-909.5323]},"Channel commissions":{"25":[-25.242,-4.6537,-11.0191,-17.7987,-11.919,-16.9052,-12.3523,-8.5438,-20.9957,-12.752,-28.3833,-22.8499],"26":[-12.9908,-12.0772,-19.5355,-14.1105,-12.0914,-28.5598,-18.8184,-17.8036,-12.508,-14.1198,-29.9982,-18.6775],"27":[-18.871,-18.4683,-22.1257,-24.33,-18.2397,-33.4778,-26.0001,-22.1149,-18.6782,-18.8791,-28.7099,-33.4287]},"Fulfilment":{"25":[-137.872,-69.3908,-98.0268,-89.6743,-79.8941,-172.5465,-88.8512,-141.7022,-80.9125,-142.4248,-80.1345,-309.3804],"26":[-160.0161,-42.6221,-126.7562,-159.4501,-96.9957,-203.7373,-146.3904,-147.4174,-108.3197,-158.7016,-174.8315,-126.8103],"27":[-129.0396,-137.36,-156.3028,-170.201,-126.4928,-243.8752,-186.8723,-150.9222,-119.8171,-128.3553,-187.0567,-220.5899]},"FBA storage and other":{"25":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"26":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"27":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"Marketing":{"25":[-88.648,-47.524,-23.5452,-67.4921,-39.2993,-63.7085,-50.1317,-31.3224,-47.3716,-56.7771,-49.8277,-84.0484],"26":[-80.1585,-53.2512,-161.9796,-106.4863,-95.4563,-121.466,-110.4348,-94.5109,-89.4005,-108.8049,-144.267,-119.8407],"27":[-92.9839,-69.8514,-103.645,-115.3513,-83.3704,-155.7967,-134.4617,-90.9948,-88.3537,-87.2042,-150.9436,-176.7647]},"3PL & Warehouse":{"25":[-12.003,-9.0671,-12.0601,-21.6558,-11.5234,-15.0871,-13.26,-22.2008,-16.8933,-20.5548,-31.0716,-26.4814],"26":[-29.0203,-36.3207,-49.6239,-37.0564,-30.8059,-30.64,-26.8026,-31.6964,-28.0926,-28.0976,-58.3742,-42.4808],"27":[-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021,-31.021]},"Salaries":{"25":[-101.457,-55.8385,-22.7279,-42.3881,-45.578,-48.8676,-51.3919,-57.888,-53.1795,-45.2625,-59.4418,-122.0264],"26":[-71.5805,-74.4451,-84.0764,-79.0654,-63.0739,-99.4534,-69.9378,-76.0614,-83.4668,-59.7991,-84.5157,-84.5157],"27":[-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962,-92.0962]},"Professional & Consultancy":{"25":[-1.109,-6.7766,-21.4711,-18.7501,-18.9677,-36.4978,-17.3917,-23.14,-32.7869,-16.6765,-3.68,-2.9199],"26":[-6.7903,-8.9424,-5.0604,-4.241,-4.271,-4.1291,-5.046,-9.3725,-6.8416,-13.6245,0.0,0.0],"27":[-0.872,-1.8242,-1.3481,-1.3481,-1.3481,-1.8242,-0.872,-1.8242,-1.3481,-1.3481,-1.3481,-1.3481]},"Audit & Tax Compliance":{"25":[0.0,0.0,0.0,0.0,-0.4333,0.0,0.0,-0.8852,-0.3772,-0.1321,-0.1346,-0.0748],"26":[-0.075,0.0,-0.32,0.0,0.0,0.0,-0.5396,-0.0576,0.0,0.0,0.0,0.0],"27":[-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535,-0.3535]},"Other Non-allocated COGS":{"25":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2427,0.0],"26":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"27":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"Systems & Software":{"25":[-3.799,-1.4256,-3.4587,-3.9948,-3.5618,-4.2605,-4.8704,-4.751,-1.2551,-3.0998,-2.1924,-1.926],"26":[-6.7433,-6.1965,-3.5456,-4.5354,-4.3398,-3.2848,-0.2574,-2.738,-3.2892,-2.7858,-2.2204,-2.2204],"27":[-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599,-2.1599]},"Office":{"25":[-2.237,-1.6507,-2.6315,-4.5332,-2.9013,-4.6008,-4.6008,-4.3883,-3.0823,-4.4659,-4.3449,-4.0243],"26":[-3.4973,-5.3877,-6.2891,-5.4162,-2.9552,-4.9597,-6.0332,-6.6421,-4.6059,-16.7729,-4.5563,-4.5563],"27":[-7.2794,-6.1566,-6.3129,-6.3039,-6.4377,-6.3542,-6.2896,-6.2896,-6.2896,-6.2896,-6.2896,-6.2896]},"Insurance":{"25":[-2.832,-2.0635,-8.7954,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.737],"26":[0.0,-5.7737,-0.8815,-4.0662,-1.7002,-1.767,-17.1719,-4.0862,-3.8204,-3.796,-6.3185,-4.5982],"27":[-3.4768,-3.4805,-3.5386,-3.7348,-3.7348,-3.7348,-3.7948,-3.7948,-3.7948,-3.7948,-3.7948,-3.7948]},"New Product Development":{"25":[0.0,0.0,0.0,-0.4903,0.0,0.0,0.0,-0.0003,-0.0681,-0.0006,0.0,-3.6628],"26":[0.0,0.0,0.0,0.0,-2.0633,2.1444,0.0,0.0,-0.7904,0.0,0.0,0.0],"27":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"Travel & Entertainment":{"25":[0.0,-2.2635,-7.9333,-0.8728,-1.3803,-1.3567,-8.3234,-1.8804,-6.8141,-6.7064,-2.4005,-4.9003],"26":[-3.4471,-4.6527,-2.1037,-5.3448,-2.9101,-4.6092,-1.7193,-4.5019,-3.9081,-5.35,-3.8888,-2.83],"27":[-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219,-4.0219]},"Other Marketing":{"25":[-10.152,-6.4101,-9.5373,-19.6557,-18.9966,9.3497,-12.8353,-10.2415,-22.4937,-19.2174,-1.8767,-5.2137],"26":[-9.141,-4.7278,-12.8963,-5.8724,-3.431,-10.4325,-2.0469,-5.3196,-9.4937,-12.9264,-3.8411,-2.7953],"27":[-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908,-4.6908]},"Bank Charges":{"25":[-1.173,-1.8439,-3.7099,-2.4389,-1.2817,-4.3193,-1.8592,-1.7893,-3.8053,-2.263,-6.6651,-1.5876],"26":[-0.1186,-0.008,0.0624,-0.0051,0.0,-0.0044,-0.0044,-0.1778,-0.0152,-0.0047,-0.3834,-0.279],"27":[-0.0245,-0.0245,0.0425,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245,-0.0245]},"Other Cost":{"25":[-3.919,0.0,-0.979,-1.4593,-2.1604,-0.6963,-4.1451,-0.9084,0.0,-6.8296,-2.3087,-10.002],"26":[-1.8654,-4.5976,-9.3177,-7.6111,-3.5257,-4.4174,-9.1665,-7.7104,-4.1617,-5.4831,-5.565,-4.0499],"27":[-8.0653,-6.5035,-6.5157,-8.0714,-6.5035,-6.5035,-8.0653,-6.5035,-6.5035,-8.0653,-6.5035,-6.5035]}},"fx":{"25":[1.9954981561597036,2.0252836409739183,2.0629127641629568,2.091876675571906,2.0897508441642194,2.099045696629037,2.0550385868216305,2.0645858101099703,2.04019022119349,2.0306502351694604,2.020144730551989,2.0130928093733322],"26":[2.0013042403885506,1.914397535370476,1.9122090684768231,1.8988717519676355,1.982840498327474,1.9078767272802675,1.982840498327474,1.9101533207922436,1.891197419652008,1.9033833733662655,1.9033833733662655,1.9033833733662655],"27":[1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199,1.911395148888199]},"r27":1.911395148888199,"avr":{"mo":10,"pl":{"Net revenue":[771.9124,900.9108,1038.5274,1092.2764,1067.9533,1736.0894,1146.7336,1166.0154,841.8521,1235.6166,1686.42,0],"Cost of goods":[-437.5175,-485.9737,-480.2117,-570.6038,-612.1502,-921.0406,-594.3225,-627.4093,-423.87,-690.8063,-885.1123,0],"Channel commissions":[-12.9908,-12.0772,-19.5355,-14.1105,-12.0914,-28.5598,-18.8184,-17.8036,-12.508,-14.1198,-24.7069,0],"Fulfilment":[-160.0161,-42.6221,-126.7562,-159.4501,-96.9957,-203.7373,-146.3904,-147.4174,-108.3197,-158.7016,-196.6108,0],"FBA storage and other":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0],"Marketing":[-80.1585,-53.2512,-161.9796,-106.4863,-95.4563,-121.466,-110.4348,-94.5109,-89.4005,-108.8049,-133.0298,0],"3PL & Warehouse":[-29.0203,-36.3207,-49.6239,-37.0564,-30.8059,-30.64,-26.8026,-31.6964,-28.0926,-28.0976,-26.0099,0],"Salaries":[-71.5805,-74.4451,-84.0764,-79.0654,-63.0739,-99.4534,-69.9378,-76.0614,-83.4668,-59.7991,-87.0572,0],"Professional & Consultancy":[-6.7903,-8.9424,-5.0604,-4.241,-4.271,-4.1291,-5.046,-9.3725,-6.8416,-13.6245,-9.3436,0],"Audit & Tax Compliance":[-0.075,0.0,-0.32,0.0,0.0,0.0,-0.5396,-0.0576,0.0,0.0,0,0],"Other Non-allocated COGS":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0],"Systems & Software":[-6.7433,-6.1965,-3.5456,-4.5354,-4.3398,-3.2848,-0.2574,-2.738,-3.2892,-2.7858,-4.224,0],"Office":[-3.4973,-5.3877,-6.2891,-5.4162,-2.9552,-4.9597,-6.0332,-6.6421,-4.6059,-16.7729,-8.8815,0],"Insurance":[0.0,-5.7737,-0.8815,-4.0662,-1.7002,-1.767,-17.1719,-4.0862,-3.8204,-3.796,-3.6439,0],"New Product Development":[0.0,0.0,0.0,0.0,-2.0633,2.1444,0.0,0.0,-0.7904,0.0,0,0],"Travel & Entertainment":[-3.4471,-4.6527,-2.1037,-5.3448,-2.9101,-4.6092,-1.7193,-4.5019,-3.9081,-5.35,-5.5976,0],"Other Marketing":[-9.141,-4.7278,-12.8963,-5.8724,-3.431,-10.4325,-2.0469,-5.3196,-9.4937,-12.9264,-4.9886,0],"Bank Charges":[-0.1186,-0.008,0.0624,-0.0051,0.0,-0.0044,-0.0044,-0.1778,-0.0152,-0.0047,-0.005,0],"Other Cost":[-1.8654,-4.5976,-9.3177,-7.6111,-3.5257,-4.4174,-9.1665,-7.7104,-4.1617,-5.4831,-6.3996,0]},"rf":[["Baby Bunting","Wholesale","Australia",28.4613,191.9681,237.8631,308.8639,381.2046,487.152,87.6009,280.6504,146.237,353.427,200.7909,231.1039],["AU independents","Wholesale","Australia",88.5296,137.3968,81.4665,-9.7567,140.1873,114.9278,248.0859,124.675,73.8323,164.2344,113.2141,118.7829],["Website AU","DTC","Australia",463.2793,332.7099,619.031,690.6315,368.2685,976.1818,714.5672,669.6982,504.2141,540.2648,1339.1838,728.7732],["Inventory adjustments","Other","Australia",15.6453,0.0,-0.0627,1.0379,0.0,1.4066,0.4013,0.5444,0.4724,0.6193,0.0,0.0],["Baby Kingdom","Wholesale","Australia",20.8813,16.7513,5.0601,-0.4951,0.3748,-0.874,-0.2936,-0.3047,-0.3078,9.4457,0.0,0.0],["International distributors","Wholesale","Australia",35.3153,0.0,0.0,1.2386,0.5338,14.2788,2.4476,0.0,0.0,13.7153,12.3459,12.3459],["Website UK","DTC","UK",30.4596,17.0295,42.0354,19.3143,47.5452,58.8014,47.4153,15.3835,50.9647,26.4621,130.0255,187.0791],["UK wholesale","Wholesale","UK",0.0,0.0,0.0,0.0,0.0,0.0,2.6184,2.6614,2.9874,1.3567,0.0,0.0],["Expos AU","DTC","Australia",89.3407,205.0551,53.1338,81.442,129.839,84.2151,43.8906,72.7073,63.4519,126.0913,32.8873,52.5356]],"act":[["Baby Bunting","Wholesale","Australia",28.4613,191.9681,237.8631,308.8639,381.2046,487.152,87.6009,280.6504,146.237,353.427,430.5978,0.0],["AU independents","Wholesale","Australia",88.5296,137.3968,81.4665,-9.7567,140.1873,114.9278,248.0859,124.675,73.8323,164.2344,204.17,0.0],["Website AU","DTC","Australia",463.2793,332.7099,619.031,690.6315,368.2685,976.1818,714.5672,669.6982,504.2141,540.2648,901.6507,0.0],["Inventory adjustments","Other","Australia",15.6453,0.0,-0.0627,1.0379,0.0,1.4066,0.4013,0.5444,0.4724,0.6193,0.2344,0.0],["Baby Kingdom","Wholesale","Australia",20.8813,16.7513,5.0601,-0.4951,0.3748,-0.874,-0.2936,-0.3047,-0.3078,9.4457,17.1797,0.0],["International distributors","Wholesale","Australia",35.3153,0.0,0.0,1.2386,0.5338,14.2788,2.4476,0.0,0.0,13.7153,0.0,0.0],["Website UK","DTC","UK",30.4596,17.0295,42.0354,19.3143,47.5452,58.8014,47.4153,15.3835,50.9647,26.4621,98.9236,0.0],["UK wholesale","Wholesale","UK",0.0,0.0,0.0,0.0,0.0,0.0,2.6184,2.6614,2.9874,1.3567,0.7765,0.0],["Expos AU","DTC","Australia",89.3407,205.0551,53.1338,81.442,129.839,84.2151,43.8906,72.7073,63.4519,126.0913,32.8873,0.0]],"cg":[["Baby Kingdom","Wholesale","Australia",-10.5553,-9.1784,-2.6319,0.0,-0.99,0.0,0.0,0.0,0.0,-6.2459,-10.3504,0.0],["AU independents","Wholesale","Australia",-52.0679,-86.0502,-49.4031,-22.9922,-49.9356,-74.4823,-140.0518,-69.0516,-36.37,-97.5178,-121.5313,0.0],["Website AU","DTC","Australia",-193.9953,-143.2924,-249.7668,-298.811,-151.4205,-433.926,-305.2381,-273.3293,-203.4691,-230.6648,-365.2807,0.0],["Website UK","DTC","UK",-16.4902,-10.632,-18.122,-11.3018,-23.3569,-41.2045,-32.1058,-9.6278,-28.9428,-16.0458,-43.9848,0.0],["UK wholesale","Wholesale","UK",0.0,0.0,0.0,0.0,0.0,0.0,-1.8126,-1.6961,-1.9576,-0.7476,-1.2096,0.0],["Baby Bunting","Wholesale","Australia",-64.0796,-110.5255,-159.0054,-188.3864,-318.7352,-320.0767,-87.4529,-212.9822,-103.8569,-249.0125,-315.0727,0.0],["International distributors","Wholesale","Australia",-28.2464,0.0,0.0,-0.2953,-0.1273,-11.3102,-0.1414,0.0,0.0,-10.9957,0.0,0.0],["Expos AU","DTC","Australia",-37.4109,-88.3137,-21.4384,-35.237,-53.3857,-37.4348,-18.7485,-29.6746,-25.6052,-53.8344,-13.3234,0.0]]}}</script>
+<script>
+(function(){
+const TABS=[["plan","Sales"],["marketing","Marketing"],["opex","Opex"],["detail","P&L"],["avr","Actuals vs RF"]];
+const ENS=["Heroes Australia Pty Ltd","Tutti Frutti Direct Ltd","Onco Group Ltd"];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CHS=["DTC","Wholesale","Other"];
+const RGS=["Australia","UK"];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={};function pal(){["--g1","--g2","--g3","--sage","--terra","--peach","--sand","--grey","--ink","--mut","--line","--fcink","--fc","--panel","--head"].forEach(k=>C[k.slice(2)]=css(k))}
+const CC=()=>({DTC:C.g1,Wholesale:C.peach,Other:C.grey});
+const RC=()=>({Australia:C.g1,UK:C.peach});
+let D=null,D0=null,CU="k GBP",CS="£";
+const AVR_Y="26";
+const st={avr:{dim:"ch",ox:false},cur:"GBP",tab:"plan",pn:{ch:"",rg:"",cu:"",en:"",m:"nr"},ox:{en:"",ln:""},plEn:"",va:{mo:-1,rows:"pl",en:""},det:"pl",plMode:"fy",plYear:"27",plChart:"Net revenue",brg:"ch",gr:{rg:"",v:"ch",m:"nr"},
+  ex:{ch:"",rg:"",cu:"",en:"",ty:"",rows:"cu",meas:"nr",per:"m"},ac:{ch:"",rg:"",rows:"cu",m:"nr"},mk:{ch:"",rows:"act"}};
+try{const s=JSON.parse(localStorage.getItem("ilt27")||"null");if(s&&s.ex)Object.assign(st.ex,s.ex);if(s&&s.cur)st.cur=s.cur}catch(e){}
+function save(){try{localStorage.setItem("ilt27",JSON.stringify({ex:st.ex,cur:st.cur}))}catch(e){}}
+
+function n0(v){return Math.round(Math.abs(v)).toLocaleString("en-GB")}
+function fk(v){if(v==null||isNaN(v))return "";if(Math.abs(v)<0.5)return "-";return v<0?"("+n0(v)+")":n0(v)}
+function fp(v,d){if(v==null||!isFinite(v))return "";d=d==null?1:d;const s=(Math.abs(v)*100).toFixed(d);if(+s===0)return "-";return v<0?"("+s+"%)":s+"%"}
+function fs(v){if(Math.abs(v)<0.5)return "-";return (v<0?"-":"+")+n0(v)}
+function fm(v){return CS+(v/1000).toFixed(1)+"m"}
+const sum=a=>a.reduce((x,y)=>x+(y||0),0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cls=v=>v>0.5?"pos":v<-0.5?"neg":"";
+
+function nav(){document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${st.tab===k?"on":""}">${l}</a>`).join("")+`<span class="u"><span class="seg cur" id="cur">${["GBP","AUD"].map(c=>`<button type="button" data-v="${c}" class="${st.cur===c?"on":""}">${c}</button>`).join("")}</span></span>`;bindSeg("cur",v=>{if(v===st.cur)return;st.cur=v;save();setCur();nav();render()})}
+function route(){const h=(location.hash||"").slice(1);st.tab=TABS.some(t=>t[0]===h)?h:"plan";nav();render()}
+window.addEventListener("hashchange",route);
+
+/* ---------- charts ---------- */
+let pid=0;
+function hatchDefs(colors){let s="<defs>";colors.forEach(c=>{s+=`<pattern id="h${pid}_${c.replace(/[^a-z0-9]/gi,"")}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${c}" opacity=".35"/><rect width="2" height="5" fill="${c}"/></pattern>`});return s+"</defs>"}
+function hid(c){return `url(#h${pid}_${c.replace(/[^a-z0-9]/gi,"")})`}
+function niceMax(m){if(m<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(m)));const r=m/p;const n=[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(x=>r<=x);return n*p}
+function stack(o){pid++;const W=o.W||1100,H=o.H||300,L=50,R=10,T=o.zones?26:14,B=28;
+  const n=o.labels.length,cw=(W-L-R)/n,bw=Math.max(4,Math.min(cw*0.66,46));
+  const tot=o.labels.map((_,i)=>sum(o.series.map(s=>Math.max(0,s.vals[i]||0))));
+  const neg=o.labels.map((_,i)=>sum(o.series.map(s=>Math.min(0,s.vals[i]||0))));
+  const mx=niceMax(Math.max(...tot)*1.08),mn=Math.min(0,Math.min(...neg));
+  const y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`+hatchDefs(o.series.map(x=>x.color));
+  if(o.zones)o.zones.forEach(z=>{const x0=L+z[0]*cw,x1=L+(z[1]+1)*cw;s+=`<rect x="${x0}" y="${T-18}" width="${x1-x0}" height="${H-B-T+18}" fill="${z[3]||"transparent"}" opacity=".5"/><text x="${x0+4}" y="${T-6}" style="font-weight:500">${esc(z[2])}</text><line x1="${x0}" x2="${x0}" y1="${T-18}" y2="${H-B}" class="ax"/>`});
+  for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="ax" stroke-dasharray="${k?"2 3":""}"/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${n0(v)}</text>`}
+  o.labels.forEach((lb,i)=>{let up=0,dn=0;const x=L+i*cw+(cw-bw)/2,fc=o.fc&&o.fc.has(i);
+    o.series.forEach(se=>{const v=se.vals[i]||0;if(!v)return;let y0,y1;if(v>0){y0=y(up+v);y1=y(up);up+=v}else{y0=y(dn);y1=y(dn+v);dn+=v}
+      s+=`<rect x="${x}" y="${y0}" width="${bw}" height="${Math.max(0,y1-y0)}" fill="${fc?hid(se.color):se.color}"><title>${esc(lb)} · ${esc(se.name)}: ${fk(v)}${fc?" (forecast)":""}</title></rect>`});
+    if(o.totals!==false&&up>0)s+=`<text x="${x+bw/2}" y="${y(up)-4}" text-anchor="middle" class="vl" style="font-size:${n>20?9:10.5}px">${fk(up)}</text>`;
+    s+=`<text x="${L+i*cw+cw/2}" y="${H-B+15}" text-anchor="middle" style="font-size:${n>20?9.5:11}px">${esc(lb)}</text>`});
+  return s+"</svg>"}
+function legend(items){return `<div class="legend">${items.map(i=>`<span><i class="${i.ln?"ln":""}${i.fc?" fc":""}" style="${i.fc?"":"background:"+i.color}"></i>${esc(i.name)}</span>`).join("")}</div>`}
+function lines(o){const W=o.W||1100,H=o.H||260,L=50,R=60,T=14,B=26,n=o.labels.length,cw=(W-L-R)/(n-1);
+  const all=o.series.flatMap(s=>s.vals),mx=niceMax(Math.max(...all)*1.08),mn=Math.min(0,Math.min(...all));const y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="ax" stroke-dasharray="${k?"2 3":""}"/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${v<0?"-":""}${n0(v)}</text>`}
+  o.labels.forEach((l,i)=>s+=`<text x="${L+i*cw}" y="${H-B+15}" text-anchor="middle">${l}</text>`);
+  o.series.forEach(se=>{const P=se.vals.map((v,i)=>[L+i*cw,y(v)]);const f=se.fcFrom==null?P.length:se.fcFrom;
+    const a=P.slice(0,f),b=P.slice(Math.max(0,f-1));
+    s+=`<path d="${a.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join("")}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.2}"/>`;
+    if(f<P.length)s+=`<path d="${b.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join("")}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.2}" stroke-dasharray="4 4"/>`;
+    P.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i>=f?3:2.6}" fill="${i>=f?"var(--panel)":se.color}" stroke="${se.color}" stroke-width="1.5"><title>${esc(se.name)} ${o.labels[i]}: ${fk(se.vals[i])}${i>=f?" (forecast)":""}</title></circle>`);
+    const lp=P[P.length-1];s+=`<text x="${lp[0]+8}" y="${lp[1]+4}" class="vl">${esc(se.short||se.name)}</text>`});
+  return s+"</svg>"}
+function water(steps,W,H){W=W||860;H=H||290;const L=8,R=8,T=20,B=40,n=steps.length,cw=(W-L-R)/n,bw=cw*0.62;
+  let run=0;const bars=steps.map(s=>{if(s.tot){run=s.v;return {a:0,b:s.v,s}}const a=run;run+=s.v;return {a,b:run,s}});
+  const mx=niceMax(Math.max(...bars.map(b=>Math.max(b.a,b.b)))*1.1);const y=v=>T+(H-T-B)*(1-v/mx);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" class="ax"/>`;
+  bars.forEach((b,i)=>{const x=L+i*cw+(cw-bw)/2,top=y(Math.max(b.a,b.b)),h=Math.abs(y(b.a)-y(b.b));const col=b.s.tot?C.g1:(b.s.v>=0?C.g3:C.peach);
+    s+=`<rect x="${x}" y="${top}" width="${bw}" height="${Math.max(1,h)}" fill="${col}"><title>${esc(b.s.l)}: ${fk(b.s.v)}</title></rect>`;
+    if(i<n-1)s+=`<line x1="${x+bw}" x2="${L+(i+1)*cw+(cw-bw)/2}" y1="${y(b.b)}" y2="${y(b.b)}" stroke="${C.mut}" stroke-dasharray="2 2"/>`;
+    s+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" class="vl">${b.s.tot?fk(b.s.v):fs(b.s.v)}</text>`;
+    const words=b.s.l.split(" ");let l1=words[0],l2=words.slice(1).join(" ");if(b.s.l.length<12){l1=b.s.l;l2=""}
+    s+=`<text x="${x+bw/2}" y="${H-B+15}" text-anchor="middle">${esc(l1)}</text>${l2?`<text x="${x+bw/2}" y="${H-B+28}" text-anchor="middle">${esc(l2)}</text>`:""}`});
+  return s+"</svg>"}
+function combo(labels,bars,line,W,H){W=W||1100;H=H||260;const L=50,R=12,T=18,B=26,n=labels.length,cw=(W-L-R)/n,bw=Math.min(cw*.6,46);
+  const mx=niceMax(Math.max(...bars,...(line||[0]))*1.12);const y=v=>T+(H-T-B)*(1-v/mx);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;for(let k=0;k<=4;k++){const v=mx*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="ax" stroke-dasharray="${k?"2 3":""}"/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${n0(v)}</text>`}
+  bars.forEach((v,i)=>{const x=L+i*cw+(cw-bw)/2;s+=`<rect x="${x}" y="${y(Math.max(0,v))}" width="${bw}" height="${Math.max(0,y(0)-y(Math.max(0,v)))}" fill="${C.g1}"><title>${labels[i]} FY27 Budget: ${fk(v)}</title></rect><text x="${x+bw/2}" y="${y(Math.max(0,v))-5}" text-anchor="middle" class="vl">${fk(v)}</text><text x="${L+i*cw+cw/2}" y="${H-B+15}" text-anchor="middle">${labels[i]}</text>`});
+  if(line){const P=line.map((v,i)=>[L+i*cw+cw/2,y(v)]);const a=P.slice(0,10),b=P.slice(9);
+    s+=`<path d="${a.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join("")}" fill="none" stroke="${C.peach}" stroke-width="2"/><path d="${b.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join("")}" fill="none" stroke="${C.peach}" stroke-width="2" stroke-dasharray="4 4"/>`;
+    P.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${i>=10?"var(--panel)":C.peach}" stroke="${C.peach}" stroke-width="1.5"><title>${labels[i]} FY26 ${i>=10?"forecast":"actual"}: ${fk(line[i])}</title></circle>`)}
+  return s+"</svg>"}
+function seg(id,opts,val){return `<div class="seg" id="${id}">${opts.map(([k,l])=>`<button type="button" data-v="${esc(k)}" class="${k===val?"on":""}">${esc(l)}</button>`).join("")}</div>`}
+function bindSeg(id,fn){const el=document.getElementById(id);if(el)el.onclick=e=>{const b=e.target.closest("button");if(b)fn(b.dataset.v)}}
+function sel(id,label,opts,val){return `<div class="f"><label for="${id}">${label}</label><select id="${id}">${opts.map(([k,l])=>`<option value="${esc(k)}"${k===val?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`}
+
+/* ---------- data helpers ---------- */
+/* bud row: [customer, channel, region, entity, customer type, nr x12, cogs x12, commission x12, fulfilment x12, marketing x12, gross sales x12] */
+const B0=5;
+function mv(r,m,i){const g=k=>r[B0+k*12+i]||0;switch(m){case "nr":return g(0);case "cogs":return g(1);case "com":return g(2);case "ful":return g(3);case "mkt":return g(4);case "gs":return g(5);case "reb":return g(0)-g(5);
+ case "pc1":return g(0)+g(1);case "pc2":return g(0)+g(1)+g(2)+g(3);case "pc3":return g(0)+g(1)+g(2)+g(3)+g(4)}}
+const fyb=(r,m)=>{let s=0;for(let i=0;i<12;i++)s+=mv(r,m,i);return s};
+/* a26 row: [customer, channel, region, net revenue x12, gross sales x12] */
+const a26s=(r,m)=>{const o=m==="gs"?15:3;return sum(r.slice(o,o+12))};const a26i=(r,m,i)=>r[(m==="gs"?15:3)+i];
+function a26(f,m){const a=Array(12).fill(0);let hit=false;D.a26.forEach(r=>{if(f.ch&&r[1]!==f.ch)return;if(f.rg&&r[2]!==f.rg)return;if(f.cu&&r[0]!==f.cu)return;if(f.en&&r[27]!==f.en)return;hit=true;for(let i=0;i<12;i++)a[i]+=a26i(r,m||"nr",i)});return hit?a:null}
+const NOFY26=new Set(["FX adjustment"]);
+function fy26For(p,m){if(p.cu&&NOFY26.has(p.cu))return null;return a26(p,m)||Array(12).fill(0)}
+const ordCh=(a,b)=>CHS.indexOf(a)-CHS.indexOf(b);
+
+/* ================= FY27 TARGETS ================= */
+function renderPlan(){const p=st.pn;const rows=D.bud.filter(r=>(!p.ch||r[1]===p.ch)&&(!p.rg||r[2]===p.rg)&&(!p.cu||r[0]===p.cu)&&(!p.en||r[3]===p.en));
+  const M=m=>{const a=Array(12).fill(0);rows.forEach(r=>{for(let i=0;i<12;i++)a[i]+=mv(r,m,i)});return a};
+  const gs=M("gs"),rb=M("reb"),nr=M("nr"),cg=M("cogs"),p1=M("pc1"),cm=M("com"),fl=M("ful"),p2=M("pc2"),mk=M("mkt"),p3=M("pc3"),f26=fy26For(p),g26=fy26For(p,"gs");
+  const NR=sum(nr),GS=sum(gs),P1=sum(p1),P2=sum(p2),MK=sum(mk),P3=sum(p3),F26=f26?sum(f26):null,G26=g26?sum(g26):null;const g=F26&&Math.abs(F26)>0.5?NR/F26-1:null,gg=G26&&Math.abs(G26)>0.5?GS/G26-1:null;
+  const gr=v=>v==null?"":`<em>${v>=0?"+":"-"}${(Math.abs(v)*100).toFixed(1)}%</em>`;
+  const name=[p.cu||p.ch||"iL Tutto",p.rg,p.en].filter(Boolean).join(" · ");
+  const GM=p.m==="gs";
+  const bN=GM?`<b>${CS}${fk(GS)}k</b><span>FY27 gross sales${gg!=null?` · FY26 ${CS}${fk(G26)}k ${gr(gg)}`:""}</span>`:`<b>${CS}${fk(NR)}k</b><span>FY27 net revenue${g!=null?` · FY26 ${CS}${fk(F26)}k ${gr(g)}`:""}</span>`;
+  const sN=GM?`<b>${CS}${fk(NR)}k</b><span>Net revenue${g!=null?` · FY26 ${CS}${fk(F26)}k `+gr(g):""}</span>`:`<b>${CS}${fk(GS)}k</b><span>Gross sales${gg!=null?` · FY26 ${CS}${fk(G26)}k `+gr(gg):""}</span>`;
+  const hl=`<div class="hl"><div class="big">${bN}</div>
+   <div class="rest"><div>${sN}</div><div><b>${NR?fp(P1/NR):"-"}</b><span>PC1 %</span></div><div><b>${CS}${fk(-MK)}k</b><span>Marketing · ${NR?fp(-MK/NR):""}</span></div><div><b>${CS}${fk(P3)}k</b><span>PC3 · ${NR?fp(P3/NR):""}</span></div></div></div>`;
+  const hd=`<tr><th>FY27 Budget</th>${MON.map(m=>`<th>${m}</th>`).join("")}<th class="fy">FY27</th></tr>`;
+  const r=(l,a,f,c,tot)=>`<tr class="${c||""}"><td>${l}</td>${a.map(v=>`<td>${v==null?"":f(v)}</td>`).join("")}<td class="fy">${tot==null?"":f(tot)}</td></tr>`;
+  const pc=(a)=>a.map((v,i)=>nr[i]?v/nr[i]:null);
+  let tb=r("Gross sales",gs,fk,"",sum(gs))+r("Rebates",rb,fk,"",sum(rb))+r("Net revenue",nr,fk,"b t",NR)+r("Cost of goods",cg,fk,"",sum(cg))+r("PC1",p1,fk,"b t",P1)+r("PC1 %",pc(p1),v=>fp(v),"p",NR?P1/NR:null)
+    +r("Channel commissions",cm,fk,"",sum(cm))+r("Fulfilment",fl,fk,"",sum(fl))+r("PC2",p2,fk,"b t",P2)+r("PC2 %",pc(p2),v=>fp(v),"p",NR?P2/NR:null)
+    +r("Marketing",mk,fk,"",MK)+r("PC3",p3,fk,"b t",P3)+r("PC3 %",pc(p3),v=>fp(v),"p",NR?P3/NR:null);
+  const A26=GM?g26:f26,A27=GM?gs:nr,T26=GM?G26:F26,LB=GM?"gross sales":"net revenue";
+  if(A26)tb+=`<tr class="t"><td>FY26 Actuals ${LB}</td>${A26.map((v,i)=>`<td class="${i>=10?"fct":""}">${fk(v)}</td>`).join("")}<td class="fy">${fk(T26)}</td></tr>`+r((GM?"Gross sales":"Net revenue")+" growth vs FY26",A27.map((v,i)=>Math.abs(A26[i])>0.5?v/A26[i]-1:null),v=>fp(v,0),"p",GM?gg:g);
+  /* customers grouped by channel */
+  const cu={};rows.forEach(rw=>{const k=rw[0]+"|"+rw[1]+"|"+rw[2];if(!cu[k])cu[k]={cu:rw[0],ch:rw[1],rg:rw[2],gs:0,nr:0,p1:0,p2:0,mk:0,p3:0};const o=cu[k];o.gs+=fyb(rw,"gs");o.nr+=fyb(rw,"nr");o.p1+=fyb(rw,"pc1");o.p2+=fyb(rw,"pc2");o.mk+=fyb(rw,"mkt");o.p3+=fyb(rw,"pc3")});
+  const chs=[...new Set(Object.values(cu).map(o=>o.ch).concat(!p.cu?D.a26.filter(x=>(!p.ch||x[1]===p.ch)&&(!p.rg||x[2]===p.rg)).map(x=>x[1]):[]))].sort(ordCh);
+  const showRg=!p.rg;
+  const ph=`<tr><th></th>${showRg?"<th></th>":""}<th colspan="4" style="text-align:center">${GM?"Gross sales":"Net revenue"}</th><th colspan="8" style="text-align:center">FY27 Budget</th></tr><tr><th>Customer</th>${showRg?"<th style='text-align:left'>Region</th>":""}<th class="fy">FY27</th><th>FY26</th><th>Var</th><th>Growth</th><th>${GM?"Net revenue":"Gross sales"}</th><th>Rebates %</th><th>PC1 %</th><th>PC2 %</th><th>Marketing</th><th>PC3</th><th>PC3 %</th><th>Share</th></tr>`;
+  const gw=(a,b)=>b!=null&&Math.abs(b)>0.5&&Math.abs(a)>0.5?fp(a/b-1,0):"";
+  const prow=(l,o,c,key,f,fg)=>`<tr class="${c}" ${key}><td>${esc(l)}</td>${showRg?`<td class="l">${esc(o.rg||"")}</td>`:""}${GM?`<td class="fy">${fk(o.gs)}</td><td>${fg==null?"":fk(fg)}</td><td class="${fg==null?"":cls(o.gs-fg)}">${fg==null?"":fk(o.gs-fg)}</td><td>${gw(o.gs,fg)}</td><td>${fk(o.nr)}</td>`:`<td class="fy">${fk(o.nr)}</td><td>${f==null?"":fk(f)}</td><td class="${f==null?"":cls(o.nr-f)}">${f==null?"":fk(o.nr-f)}</td><td>${gw(o.nr,f)}</td><td>${fk(o.gs)}</td>`}<td>${o.gs>0.5?fp((o.nr-o.gs)/o.gs):""}</td><td>${o.nr>0.5?fp(o.p1/o.nr):""}</td><td>${o.nr>0.5?fp(o.p2/o.nr):""}</td><td>${fk(o.mk)}</td><td>${fk(o.p3)}</td><td>${o.nr>0.5?fp(o.p3/o.nr):""}</td><td>${GM?(GS&&Math.abs(o.gs)>0.5?fp(o.gs/GS):""):(NR&&Math.abs(o.nr)>0.5?fp(o.nr/NR):"")}</td></tr>`;
+  const SB=p.sub==="s",SLAST=["Expos reclassed to Expos AU","Unassigned (journals)","Other","Nov-Dec forecast"];
+  const subRows=(cu)=>{if(!SB)return "";const z={};(D.sub||[]).forEach(x=>{if(x[0]!==cu||(p.en&&x[2]!==p.en))return;z[x[1]]=z[x[1]]||{n:x[1],a:0,g:0};z[x[1]].a+=sum(x.slice(3,15));z[x[1]].g+=sum(x.slice(15,27))});
+    const l=Object.values(z).filter(o=>Math.abs(GM?o.g:o.a)>=0.5);if(l.length<2)return "";
+    l.sort((x,y)=>{const a=SLAST.indexOf(x.n),b=SLAST.indexOf(y.n);if(a!==b)return a-b;return (GM?y.g-x.g:y.a-x.a)});
+    return l.map(o=>`<tr class="s"><td>${esc(o.n)}</td>${showRg?"<td></td>":""}<td class="fy"></td><td>${fk(GM?o.g:o.a)}</td><td colspan="10"></td></tr>`).join("")};
+  let pt="";chs.forEach(c=>{const it=Object.values(cu).filter(o=>o.ch===c).sort((a,b)=>GM?b.gs-a.gs:b.nr-a.nr);const t={gs:0,nr:0,p1:0,p2:0,mk:0,p3:0};it.forEach(o=>{t.gs+=o.gs;t.nr+=o.nr;t.p1+=o.p1;t.p2+=o.p2;t.mk+=o.mk;t.p3+=o.p3});
+    const cf=p.cu?null:a26({ch:c,rg:p.rg,en:p.en}),cg2=p.cu?null:a26({ch:c,rg:p.rg,en:p.en},"gs");pt+=prow(c,t,"cat ck",`data-ch="${esc(c)}"`,cf?sum(cf):null,cg2?sum(cg2):null);if(p.cu)pt+=subRows(p.cu);
+    if(!p.cu)it.forEach(o=>{if(Math.abs(o.nr)<0.5&&Math.abs(o.p3)<0.5)return;const f=NOFY26.has(o.cu)?null:a26({cu:o.cu,rg:o.rg,en:p.en}),fg=NOFY26.has(o.cu)?null:a26({cu:o.cu,rg:o.rg,en:p.en},"gs");pt+=prow(o.cu,o,"ck n",`data-cu="${esc(o.cu)}" data-ch="${esc(c)}"`,f?sum(f):null,fg?sum(fg):null)+subRows(o.cu)});
+    if(!p.cu){const seen=new Set(it.map(o=>o.cu));const z={};D.a26.forEach(x=>{if(x[1]!==c||(p.rg&&x[2]!==p.rg)||(p.en&&x[27]!==p.en)||seen.has(x[0])||x[1]==="Independents")return;z[x[0]]=z[x[0]]||{cu:x[0],rg:x[2],gs:0,nr:0,p1:0,p2:0,mk:0,p3:0,a:0,g:0};z[x[0]].a+=a26s(x,"nr");z[x[0]].g+=a26s(x,"gs")});
+      Object.values(z).filter(o=>Math.abs(o.a)>0.5).sort((x,y)=>y.a-x.a).forEach(o=>pt+=prow(o.cu,o,"n","",o.a,o.g)+subRows(o.cu))}});
+  pt+=prow("Total",{gs:GS,nr:NR,p1:P1,p2:P2,mk:MK,p3:P3},"b t","",F26,G26);
+  /* marketing by channel */
+  const mc={};rows.forEach(rw=>{const c=rw[1];mc[c]=mc[c]||Array(12).fill(0);for(let i=0;i<12;i++)mc[c][i]-=mv(rw,"mkt",i)});
+  const use=Object.keys(mc).filter(c=>sum(mc[c].map(Math.abs))>0.05).sort(ordCh);
+  const mhd=`<tr><th>Spend, ${CU}</th>${MON.map(x=>`<th>${x}</th>`).join("")}<th class="fy">FY27</th><th>% of net revenue</th></tr>`;
+  const chNR=c=>sum(rows.filter(rw=>rw[1]===c).map(rw=>fyb(rw,"nr")));
+  const mrow=(l,a,c,base)=>`<tr class="${c||""}"><td>${esc(l)}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(a))}</td><td>${base?fp(sum(a)/base):""}</td></tr>`;
+  const mtot=MON.map((_,i)=>sum(use.map(c=>mc[c][i])));
+  let mtb=use.map(c=>mrow(c,mc[c],"",chNR(c))).join("")+mrow("Marketing in PC3",mtot,"b t",NR);
+  const isAll=!p.ch&&!p.rg&&!p.cu;
+  if(isAll){const om=D.pl["Other Marketing"]["27"].map(v=>-v);if(sum(om.map(Math.abs))>0.5)mtb+=mrow("Other marketing (brand overheads)",om,"",null)+mrow("Total marketing spend",mtot.map((v,i)=>v+om[i]),"b t",NR)}
+  const CO=CC();
+  /* bridge and region x channel */
+  const MQ=p.m==="gs"?"gs":"nr",bv=!p.ch?"ch":"cu";let brS="",mxS="";
+  if(!p.cu){const inF=(r,a)=>(!p.ch||r[1]===p.ch)&&(!p.rg||r[2]===p.rg)&&(!p.en||(a?r[27]:r[3])===p.en);const b27={},f26={},kf=r=>bv==="ch"?r[1]:r[0];
+    if(bv){D.bud.forEach(r=>{if(inF(r))b27[kf(r)]=(b27[kf(r)]||0)+fyb(r,MQ)});D.a26.forEach(r=>{if(inF(r,1))f26[kf(r)]=(f26[kf(r)]||0)+a26s(r,MQ)});
+      let ks=(bv==="ch"?CHS:[...new Set(Object.keys(b27).concat(Object.keys(f26)))]).filter(k=>Math.abs(b27[k]||0)>0.5||Math.abs(f26[k]||0)>0.5);
+      if(bv==="cu"){ks.sort((x,y)=>((b27[y]||0)-(f26[y]||0))-((b27[x]||0)-(f26[x]||0)));if(ks.length>9){const keep=ks.slice(0,8),rest=ks.slice(8);b27["Other"]=sum(rest.map(k=>b27[k]||0));f26["Other"]=sum(rest.map(k=>f26[k]||0));ks=keep.concat(["Other"])}}
+      const st2=[{l:"FY26 Actuals",v:sum(ks.map(k=>f26[k]||0)),tot:1}].concat(ks.map(k=>({l:k,v:(b27[k]||0)-(f26[k]||0)}))).concat([{l:"FY27 Budget",v:sum(ks.map(k=>b27[k]||0)),tot:1}]);
+      brS=`<section><div class="sh"><h3>${bv==="ch"?"Growth by channel":"Growth by customer"}</h3><span class="src">${CU}</span></div><div class="sc">${water(st2,760,300)}</div></section>`}
+    const cell={};const add=(r,c,y,v)=>{const k=r+"|"+c;cell[k]=cell[k]||[0,0];cell[k][y]+=v};
+    D.bud.forEach(r=>{if(inF(r))add(r[2],r[1],1,fyb(r,MQ))});D.a26.forEach(r=>{if(inF(r,1))add(r[2],r[1],0,a26s(r,MQ))});
+    const GT=[0,0];Object.values(cell).forEach(v=>{GT[0]+=v[0];GT[1]+=v[1]});const gro=GT[1]-GT[0];
+    const mrow=(l,v,c,ck)=>{const d=v[1]-v[0];return `<tr class="${c||""}" ${ck||""}><td>${esc(l)}</td><td>${fk(v[0])}</td><td class="fy">${fk(v[1])}</td><td class="${cls(d)}">${fk(d)}</td><td class="${cls(d)}">${Math.abs(v[0])>0.5&&Math.abs(v[1])>0.5?fp(v[1]/v[0]-1):""}</td><td>${gro?fp(d/gro,0):""}</td><td>${GT[1]?fp(v[1]/GT[1]):""}</td></tr>`};
+    let mt="";RGS.forEach(Rg=>{const cs=CHS.filter(c=>cell[Rg+"|"+c]&&(Math.abs(cell[Rg+"|"+c][0])>0.5||Math.abs(cell[Rg+"|"+c][1])>0.5));if(!cs.length)return;const t=[0,0];cs.forEach(c=>{t[0]+=cell[Rg+"|"+c][0];t[1]+=cell[Rg+"|"+c][1]});
+      mt+=mrow(Rg,t,"cat ck",`data-rg="${esc(Rg)}"`);cs.forEach(c=>mt+=mrow(c,cell[Rg+"|"+c],"ck n",`data-rg="${esc(Rg)}" data-ch="${esc(c)}"`))});
+    mt+=mrow("Total",GT,"b t");
+    if(!p.ch)mxS=`<section><div class="sh"><h3>Region and channel</h3><span class="src">${CU}</span></div><div class="sc"><table><thead><tr><th></th><th>FY26 Actuals</th><th class="fy">FY27 Budget</th><th>Var</th><th>%</th><th>% of growth</th><th>Mix FY27</th></tr></thead><tbody>${mt}</tbody></table></div></section>`}
+  /* selectors */
+  const cuT={};D.bud.forEach(r0=>{if((!p.ch||r0[1]===p.ch)&&(!p.rg||r0[2]===p.rg)&&(!p.en||r0[3]===p.en)&&r0[1]!=="Other")cuT[r0[0]]=(cuT[r0[0]]||0)+fyb(r0,"nr")});
+  const cuOpts=[["","All customers"]].concat(Object.keys(cuT).filter(k=>cuT[k]>0.5).sort((a,b)=>cuT[b]-cuT[a]).map(k=>[k,k]));if(p.cu&&!cuT[p.cu])cuOpts.push([p.cu,p.cu]);
+  const rgOpts=[["","All regions"]].concat(RGS.map(x=>[x,x]));
+  document.getElementById("app").innerHTML=`<div class="chips">${seg("pm",[["nr","Net revenue"],["gs","Gross sales"]],p.m)}${seg("pch",[["","All channels"]].concat(CHS.slice(0,2).map(c=>[c,c])),p.ch)}${sel("prg","Region",rgOpts,p.rg)}${sel("pcu","Customer",cuOpts,p.cu)}${sel("pen","Legal entity",[["","All entities"]].concat(ENS.filter(e=>D.bud.some(r=>r[3]===e&&Math.abs(fyb(r,"nr"))>0.5)).map(e=>[e,e])),p.en)}${p.ch||p.rg||p.cu||p.en?`<button class="reset" id="prs" type="button">Show all</button>`:""}</div>
+  <h2>${esc(name)}</h2>${hl}
+  ${brS||mxS?`<div class="${brS&&mxS?"two":""}" style="margin-top:14px">${brS}${mxS}</div>`:""}
+  <section><div class="sh"><h3>${GM?"Gross sales":"Net revenue"} by month</h3><span class="src">${CU}</span></div>
+   ${legend([{name:"FY27 Budget",color:C.g1}].concat(A26?[{name:"FY26 Actuals",color:C.peach,ln:true},{name:"Nov-Dec 26 forecast",fc:true}]:[]))}
+   <div class="sc">${combo(MON,A27,A26)}</div>
+   <div class="sc" style="margin-top:10px"><table><thead>${hd}</thead><tbody>${tb}</tbody></table></div></section>
+  <section><div class="sh"><h3>By customer</h3>${seg("psub",[["","Customers"],["s","Sub-customers FY26"]],p.sub||"")}</div>
+   <div class="sc"><table><thead>${ph}</thead><tbody>${pt}</tbody></table></div></section>
+`;
+  bindSeg("pm",v=>{st.pn.m=v;renderPlan()});bindSeg("psub",v=>{st.pn.sub=v;renderPlan()});bindSeg("pch",v=>{st.pn.ch=v;st.pn.cu="";renderPlan()});
+  document.getElementById("prg").onchange=e=>{st.pn.rg=e.target.value;if(st.pn.cu&&!D.bud.some(x=>x[0]===st.pn.cu&&(!st.pn.rg||x[2]===st.pn.rg)))st.pn.cu="";renderPlan()};
+  document.getElementById("pen").onchange=e=>{st.pn.en=e.target.value;renderPlan()};
+  document.getElementById("pcu").onchange=e=>{st.pn.cu=e.target.value;if(e.target.value){const r0=D.bud.find(x=>x[0]===e.target.value);if(r0)st.pn.ch=r0[1]}renderPlan()};
+  const rs=document.getElementById("prs");if(rs)rs.onclick=()=>{st.pn={ch:"",rg:"",cu:"",en:"",m:st.pn.m,sub:st.pn.sub};renderPlan()};
+  document.querySelectorAll("tr.ck").forEach(tr=>tr.onclick=()=>{st.pn.ch=tr.dataset.ch||"";st.pn.cu=tr.dataset.cu||"";if(tr.dataset.rg)st.pn.rg=tr.dataset.rg;renderPlan();window.scrollTo({top:document.querySelector(".chips").offsetTop-60,behavior:"smooth"})})}
+
+/* ================= CHANNEL GROWTH ================= */
+function renderGR(){const g=st.gr,rg=g.rg,GM=g.m,A=r=>a26s(r,GM);
+  const b27={},f26={};const key=(c,r)=>g.v==="ch"?c:r;
+  D.bud.forEach(r=>{if(rg&&r[2]!==rg)return;const k=key(r[1],r[2]);b27[k]=(b27[k]||0)+fyb(r,GM)});
+  D.a26.forEach(r=>{if(rg&&r[2]!==rg)return;const k=key(r[1],r[2]);f26[k]=(f26[k]||0)+A(r)});
+  const ks=(g.v==="ch"?CHS:RGS).filter(k=>Math.abs(b27[k]||0)>0.5||Math.abs(f26[k]||0)>0.5);
+  const T26=sum(ks.map(k=>f26[k]||0)),T27=sum(ks.map(k=>b27[k]||0));
+  const steps=[{l:"FY26 Actuals",v:T26,tot:1}].concat(ks.map(k=>({l:k,v:(b27[k]||0)-(f26[k]||0)}))).concat([{l:"FY27 Budget",v:T27,tot:1}]);
+  /* region x channel matrix */
+  const cell={};const add=(r,c,y,v)=>{const k=r+"|"+c;cell[k]=cell[k]||[0,0];cell[k][y]+=v};
+  D.bud.forEach(r=>add(r[2],r[1],1,fyb(r,GM)));D.a26.forEach(r=>add(r[2],r[1],0,A(r)));
+  const GT=[0,0];Object.values(cell).forEach(v=>{GT[0]+=v[0];GT[1]+=v[1]});const growth=GT[1]-GT[0];
+  const mrow=(l,v,c)=>{const d=v[1]-v[0];return `<tr class="${c||""}"><td>${esc(l)}</td><td>${fk(v[0])}</td><td class="fy">${fk(v[1])}</td><td class="${cls(d)}">${fk(d)}</td><td class="${cls(d)}">${Math.abs(v[0])>0.5&&Math.abs(v[1])>0.5?fp(v[1]/v[0]-1):""}</td><td>${growth?fp(d/growth,0):""}</td><td>${GT[1]?fp(v[1]/GT[1]):""}</td></tr>`};
+  let mt="";RGS.forEach(R=>{if(rg&&R!==rg)return;const cs=CHS.filter(c=>cell[R+"|"+c]&&(Math.abs(cell[R+"|"+c][0])>0.5||Math.abs(cell[R+"|"+c][1])>0.5));const t=[0,0];cs.forEach(c=>{t[0]+=cell[R+"|"+c][0];t[1]+=cell[R+"|"+c][1]});
+    mt+=mrow(R,t,"cat");cs.forEach(c=>mt+=mrow(c,cell[R+"|"+c],"n"))});
+  if(!rg)mt+=mrow("iL Tutto",GT,"b t");
+  /* 24 months by channel */
+  const CO=CC(),RCo=RC();const lab=[];["26","27"].forEach(y=>MON.forEach(m=>lab.push(m+" "+y)));
+  const ser={};const sk=g.v==="ch"?CHS:RGS;sk.forEach(k=>ser[k]=Array(24).fill(0));
+  D.a26.forEach(r=>{if(rg&&r[2]!==rg)return;const k=key(r[1],r[2]);for(let i=0;i<12;i++)ser[k][i]+=a26i(r,GM,i)});
+  D.bud.forEach(r=>{if(rg&&r[2]!==rg)return;const k=key(r[1],r[2]);for(let i=0;i<12;i++)ser[k][12+i]+=mv(r,GM,i)});
+  const sUse=sk.filter(k=>sum(ser[k].map(Math.abs))>0.5);const colr=k=>g.v==="ch"?CO[k]:RCo[k];
+  const ch24=stack({labels:lab,series:sUse.map(k=>({name:k,color:colr(k),vals:ser[k]})),fc:new Set([10,11]),W:1200,H:300,zones:[[0,9,"FY26 Actuals"],[10,11,"F",C.fc],[12,23,"FY27 Budget"]]});
+  /* customer movers */
+  const mv2={};D.bud.forEach(r=>{if(rg&&r[2]!==rg)return;if(NOFY26.has(r[0]))return;const k=r[0]+"|"+r[2];mv2[k]=mv2[k]||{cu:r[0],ch:r[1],rg:r[2],a:0,b:0};mv2[k].b+=fyb(r,GM)});
+  D.a26.forEach(r=>{if(rg&&r[2]!==rg)return;if(r[1]==="Independents")return;const k=r[0]+"|"+r[2];mv2[k]=mv2[k]||{cu:r[0],ch:r[1],rg:r[2],a:0,b:0};mv2[k].a+=A(r)});
+  {const ib=sum(D.bud.filter(r=>r[1]==="Independents"&&(!rg||r[2]===rg)).map(r=>fyb(r,GM))),ia=sum(D.a26.filter(r=>r[1]==="Independents"&&(!rg||r[2]===rg)).map(r=>A(r)));if(Math.abs(ib)+Math.abs(ia)>0.5)mv2["ind"]={cu:"Independents",ch:"Independents",rg:"UK",a:ia,b:ib}}
+  const ml=Object.values(mv2).filter(o=>Math.abs(o.a)>0.5||Math.abs(o.b)>0.5).sort((x,y)=>(y.b-y.a)-(x.b-x.a));
+  const ct=ml.map(o=>{const d=o.b-o.a;return `<tr><td>${esc(o.cu)}</td><td class="l">${esc(o.ch)}</td><td class="l">${esc(o.rg)}</td><td>${fk(o.a)}</td><td class="fy">${fk(o.b)}</td><td class="${cls(d)}">${fk(d)}</td><td class="${cls(d)}">${Math.abs(o.a)>0.5&&Math.abs(o.b)>0.5?fp(o.b/o.a-1,0):""}</td></tr>`}).join("");
+  const tq=sum(ml.map(o=>o.a)),tb2=sum(ml.map(o=>o.b));
+  document.getElementById("app").innerHTML=`<div class="chips">${seg("gm",[["nr","Net revenue"],["gs","Gross sales"]],GM)}${seg("gv",[["ch","By channel"],["rg","By region"]],g.v)}${sel("grg","Region",[["","All regions"]].concat(RGS.map(x=>[x,x])),rg)}</div>
+  <h2>${GM==="gs"?"Gross sales":"Net revenue"} FY26 Actuals to FY27 Budget${rg?" · "+esc(rg):""}</h2>
+  <div class="two" style="margin-top:14px">
+   <section><div class="sh"><h3>${g.v==="ch"?"Growth by channel":"Growth by region"}</h3><span class="src">${CU}</span></div><div class="sc">${water(steps,760,300)}</div></section>
+   <section><div class="sh"><h3>Region and channel</h3><span class="src">${CU}</span></div><div class="sc"><table><thead><tr><th></th><th>FY26 Actuals</th><th class="fy">FY27 Budget</th><th>Var</th><th>%</th><th>% of growth</th><th>Mix FY27</th></tr></thead><tbody>${mt}</tbody></table></div></section>
+  </div>
+  <section><div class="sh"><h3>${GM==="gs"?"Gross sales":"Net revenue"} by month, Jan 26 to Dec 27</h3><span class="src">${CU}</span></div>
+   ${legend(sUse.map(k=>({name:k,color:colr(k)})).concat([{name:"Nov-Dec 26 forecast",fc:true}]))}<div class="sc">${ch24}</div></section>
+  <section><div class="sh"><h3>By customer, largest growth first</h3><span class="src">${CU}</span></div>
+   <div class="sc"><table><thead><tr><th>Customer</th><th style="text-align:left">Channel</th><th style="text-align:left">Region</th><th>FY26 Actuals</th><th class="fy">FY27 Budget</th><th>Var</th><th>%</th></tr></thead><tbody>${ct}<tr class="b t"><td>Total</td><td></td><td></td><td>${fk(tq)}</td><td class="fy">${fk(tb2)}</td><td class="${cls(tb2-tq)}">${fk(tb2-tq)}</td><td>${tq?fp(tb2/tq-1,1):""}</td></tr></tbody></table></div></section>`;
+  bindSeg("gv",v=>{st.gr.v=v;renderGR()});bindSeg("gm",v=>{st.gr.m=v;renderGR()});document.getElementById("grg").onchange=e=>{st.gr.rg=e.target.value;renderGR()}}
+
+
+/* ================= OPEX ================= */
+const OXL=["Salaries","Office","Systems & Software","New Product Development","3PL & Warehouse","Travel & Entertainment","Bank Charges","Professional & Consultancy","Audit & Tax Compliance","Other Cost","Insurance","Other Non-allocated COGS","Other Marketing"];
+function renderOX(){const o=st.ox;const L=D.opex.filter(r=>!o.en||r[2]===o.en);const m=r=>r.slice(3,15).map(v=>-v);
+  const by={};L.forEach(r=>{by[r[0]]=by[r[0]]||{t:Array(12).fill(0),it:{}};const a=m(r);a.forEach((v,i)=>by[r[0]].t[i]+=v);const k=r[1];by[r[0]].it[k]=by[r[0]].it[k]||Array(12).fill(0);a.forEach((v,i)=>by[r[0]].it[k][i]+=v)});
+  const lines=OXL.filter(l=>by[l]&&sum(by[l].t.map(Math.abs))>0.05);const tot=MON.map((_,i)=>sum(lines.map(l=>by[l].t[i])));const T=sum(tot);
+  const NR=sum(D.bud.filter(r=>!o.en||r[3]===o.en).map(r=>fyb(r,"nr")));
+  const f26=o.en?null:Object.keys(D.pl).filter(k=>!VAR.includes(k)).reduce((a,k)=>a.map((v,i)=>v-D.pl[k]["26"][i]),Array(12).fill(0));const F26=f26?sum(f26):null;
+  const row=(l,a,c,ck)=>`<tr class="${c||""}" ${ck||""}><td>${esc(l)}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(a))}</td><td>${T?fp(sum(a)/T):""}</td><td>${NR?fp(sum(a)/NR):""}</td></tr>`;
+  let tb="";lines.forEach(l=>{tb+=row(l,by[l].t,l===o.ln?"cat":"cat ck",`data-ln="${esc(l)}"`);if(o.ln===l||o.ln==="*")Object.keys(by[l].it).filter(k=>sum(by[l].it[k].map(Math.abs))>0.05).sort((a,b)=>sum(by[l].it[b])-sum(by[l].it[a])).forEach(k=>{if(k!==l)tb+=row(k,by[l].it[k],"n")})});
+  tb+=row("Total opex",tot,"b t");
+  if(f26)tb+=`<tr class="p"><td>FY26 Actuals</td>${f26.map((v,i)=>`<td class="${i>=10?"fct":""}">${fk(v)}</td>`).join("")}<td class="fy">${fk(F26)}</td><td></td><td>${fp(F26/sum(D.pl["Net revenue"]["26"]))}</td></tr>`;
+  /* line x entity */
+  const ens=ENS.filter(e=>Math.abs(sum(D.opex.filter(r=>r[2]===e).map(r=>sum(r.slice(3,15)))))>0.5);const cell={};D.opex.forEach(r=>{const k=r[0]+"|"+r[2];cell[k]=(cell[k]||0)-sum(r.slice(3,15))});
+  const et=ens.map(e=>sum(OXL.map(l=>cell[l+"|"+e]||0)));
+  let mx=`<table><thead><tr><th></th>${ens.map(e=>`<th>${esc(e)}</th>`).join("")}<th class="fy">Total</th></tr></thead><tbody>`+OXL.filter(l=>ens.some(e=>Math.abs(cell[l+"|"+e]||0)>0.05)).map(l=>`<tr><td>${esc(l)}</td>${ens.map(e=>`<td>${fk(cell[l+"|"+e]||0)}</td>`).join("")}<td class="fy">${fk(sum(ens.map(e=>cell[l+"|"+e]||0)))}</td></tr>`).join("")+`<tr class="b t"><td>Total opex</td>${et.map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(et))}</td></tr></tbody></table>`;
+  const g=F26?T/F26-1:null;const top=lines.slice().sort((a,b)=>sum(by[b].t)-sum(by[a].t)).slice(0,4);
+  document.getElementById("app").innerHTML=`<div class="chips">${sel("oen","Legal entity",[["","All entities"]].concat(ens.map(e=>[e,e])),o.en)}${seg("oln",[["","Lines"],["*","Lines and suppliers"]],o.ln==="*"?"*":"")}</div>
+  <h2>Opex${o.en?" · "+esc(o.en):""}</h2>
+  <div class="hl"><div class="big"><b>${CS}${fk(T)}k</b><span>FY27 opex${NR?" · "+fp(T/NR)+" of net revenue":""}${g!=null?` · FY26 ${CS}${fk(F26)}k <em>${g>=0?"+":"-"}${(Math.abs(g)*100).toFixed(1)}%</em>`:""}</span></div>
+   <div class="rest">${top.map(l=>`<div><b>${CS}${fk(sum(by[l].t))}k</b><span>${esc(l)} · ${fp(sum(by[l].t)/T)}</span></div>`).join("")}</div></div>
+  <section><div class="sh"><h3>Opex by month</h3><span class="src">FY27 Budget · ${CU}</span></div>
+   <div class="sc"><table><thead><tr><th></th>${MON.map(x=>`<th>${x}</th>`).join("")}<th class="fy">FY27 Budget</th><th>Share</th><th>% of net revenue</th></tr></thead><tbody>${tb}</tbody></table></div></section>
+  ${o.en?"":`<section><div class="sh"><h3>By legal entity</h3><span class="src">FY27 Budget · ${CU}</span></div><div class="sc">${mx}</div></section>`}`;
+  document.getElementById("oen").onchange=e=>{st.ox.en=e.target.value;renderOX()};bindSeg("oln",v=>{st.ox.ln=v;renderOX()});
+  document.querySelectorAll("tr.ck[data-ln]").forEach(tr=>tr.onclick=()=>{st.ox.ln=st.ox.ln===tr.dataset.ln?"":tr.dataset.ln;renderOX()});
+  document.querySelectorAll("tr.cat[data-ln]").forEach(tr=>{if(!tr.classList.contains("ck"))tr.onclick=()=>{st.ox.ln="";renderOX()}})}
+
+
+/* ================= BUDGET VS ACTUALS ================= */
+function renderBVA(){const v=st.va;const A=D.act||{months:0,pl:{},cust:[]};const n=A.months||0;const mo=v.mo<0?Math.max(n-1,0):Math.min(v.mo,11);
+  const B=D.bud.filter(r=>!v.en||r[3]===v.en);const AC=(A.cust||[]).filter(r=>!v.en||r[3]===v.en);
+  const has=i=>i<n;const mS=(a,i)=>a[i]||0,yS=a=>sum(a.slice(0,mo+1));
+  let rows=[];
+  if(v.rows==="pl"){const L=[["Net revenue","nr","b"],["Cost of goods","cogs",""],["PC1","pc1","b t"],["Channel commissions","com",""],["Fulfilment","ful",""],["PC2","pc2","b t"],["Marketing","mkt",""],["PC3","pc3","b t"],["Total opex","ox",""],["EBITDA","eb","b t"]];
+    const bm=k=>{if(k==="ox"){return MON.map((_,i)=>sum(D.opex.filter(r=>!v.en||r[2]===v.en).map(r=>r[3+i])))}if(k==="eb"){const p=bm("pc3"),o=bm("ox");return p.map((x,i)=>x+o[i])}return MON.map((_,i)=>sum(B.map(r=>mv(r,k,i))))};
+    rows=L.map(([l,k,c])=>({l,c,b:bm(k),a:(A.pl&&A.pl[v.en||"All"]&&A.pl[v.en||"All"][k])||null}))}
+  else{const di={ch:1,cu:0,rg:2,en:3}[v.rows];const g={};B.forEach(r=>{const k=r[di];g[k]=g[k]||{b:Array(12).fill(0),a:null};for(let i=0;i<12;i++)g[k].b[i]+=mv(r,"nr",i)});
+    AC.forEach(r=>{const k=r[di];g[k]=g[k]||{b:Array(12).fill(0),a:null};g[k].a=g[k].a||Array(12).fill(0);for(let i=0;i<12;i++)g[k].a[i]+=r[4+i]||0});
+    const ord=v.rows==="ch"?CHS:v.rows==="rg"?RGS:v.rows==="en"?ENS:Object.keys(g).sort((x,y)=>sum(g[y].b)-sum(g[x].b));
+    rows=ord.filter(k=>g[k]&&(Math.abs(sum(g[k].b))>0.5||(g[k].a&&Math.abs(sum(g[k].a))>0.5))).map(k=>({l:k,c:"",b:g[k].b,a:g[k].a}));
+    const tb=MON.map((_,i)=>sum(rows.map(r=>r.b[i]))),ta=rows.some(r=>r.a)?MON.map((_,i)=>sum(rows.map(r=>r.a?r.a[i]:0))):null;rows.push({l:"Total net revenue",c:"b t",b:tb,a:ta})}
+  const cell=(b,a,ok)=>{if(!ok||!a)return `<td>${fk(b)}</td><td></td><td></td><td></td>`;const d=a-b;return `<td>${fk(b)}</td><td class="fy">${fk(a)}</td><td class="${cls(d)}">${fk(d)}</td><td class="${cls(d)}">${Math.abs(b)>0.5?fp(d/Math.abs(b)):""}</td>`};
+  const tr=rows.map(r=>`<tr class="${r.c}"><td>${esc(r.l)}</td>${cell(mS(r.b,mo),r.a?mS(r.a,mo):null,has(mo)&&r.a)}${cell(yS(r.b),r.a?yS(r.a):null,has(mo)&&r.a)}<td>${fk(sum(r.b))}</td></tr>`).join("");
+  const moOpts=MON.map((m,i)=>[String(i),m+" 27"]);
+  const ttl=has(mo)?"":"";
+  document.getElementById("app").innerHTML=`<div class="chips">${sel("vmo","Month",moOpts,String(mo))}${seg("vrw",[["pl","P&L"],["ch","Channel"],["rg","Region"],["cu","Customer"],["en","Legal entity"]],v.rows)}${sel("ven","Legal entity",[["","All entities"]].concat(ENS.filter(e=>D.bud.some(x=>x[3]===e&&Math.abs(fyb(x,"nr"))>0.5)).map(e=>[e,e])),v.en)}</div>
+  <h2>FY27 Budget vs Actuals · ${MON[mo]} 27${v.en?" · "+esc(v.en):""}</h2>
+  <section><div class="sh"><h3>${v.rows==="pl"?"P&amp;L":"Net revenue by "+{ch:"channel",rg:"region",cu:"customer",en:"legal entity"}[v.rows]}</h3><span class="src">Actuals: NetSuite, closed months ${n?"Jan-"+MON[n-1]+" 27":"none yet"} · ${CU}</span></div>
+   <div class="sc"><table><thead><tr><th></th><th colspan="4" style="text-align:center">${MON[mo]} 27</th><th colspan="4" style="text-align:center">YTD ${MON[mo]} 27</th><th></th></tr>
+   <tr><th></th><th>Budget</th><th class="fy">Actual</th><th>Var</th><th>%</th><th>Budget</th><th class="fy">Actual</th><th>Var</th><th>%</th><th>FY27 Budget</th></tr></thead><tbody>${tr}</tbody></table></div></section>`;
+  document.getElementById("vmo").onchange=e=>{st.va.mo=+e.target.value;renderBVA()};bindSeg("vrw",x=>{st.va.rows=x;renderBVA()});document.getElementById("ven").onchange=e=>{st.va.en=e.target.value;renderBVA()}}
+
+/* ================= P&L ================= */
+const PLD=[["Net revenue","Net revenue","b"],["Cost of goods","Cost of goods",""],["PC1","PC1","b t"],["%PC1","PC1 %","p"],
+ ["Channel commissions","Channel commissions",""],["Fulfilment","Fulfilment",""],["PC2","PC2","b t"],["%PC2","PC2 %","p"],
+ ["Marketing","Marketing",""],["PC3","PC3","b t"],["%PC3","PC3 %","p"],["OH","Total opex",""],["EBITDA","EBITDA","b t"],["%EBITDA","EBITDA %","p"]];
+const VAR=["Net revenue","Cost of goods","Channel commissions","Fulfilment","FBA storage and other","Marketing"];
+function plMonthly(y){const P=D.pl,r={};Object.keys(P).forEach(k=>r[k]=P[k][y].slice());const add=(a,b)=>a.map((v,i)=>v+b[i]);
+  r.PC1=add(r["Net revenue"],r["Cost of goods"]);r.PC2=add(add(add(r.PC1,r["Channel commissions"]),r["Fulfilment"]),r["FBA storage and other"]);r.PC3=add(r.PC2,r["Marketing"]);
+  r.OH=Object.keys(P).filter(k=>!VAR.includes(k)).reduce((a,k)=>add(a,r[k]),Array(12).fill(0));r.EBITDA=add(r.PC3,r.OH);return r}
+function plCols(r,y,mode){const out=[];const pick=f=>{const o={};Object.keys(r).forEach(k=>o[k]=f(r[k]));return o};
+  if(mode==="m"){for(let i=0;i<12;i++)out.push({h:MON[i],F:y==="26"&&i>=10,v:pick(a=>a[i])})}
+  else{for(let q=0;q<4;q++)out.push({h:"Q"+(q+1),F:y==="26"&&q===3,v:pick(a=>sum(a.slice(q*3,q*3+3)))})}
+  out.push({h:"FY"+y+(y==="27"?" Budget":y==="26"?" Actuals":" Actual"),fy:true,v:pick(a=>sum(a))});return out}
+function cell(k,col){const v=col.v;if(k.startsWith("%")){const b=k.slice(1);const d=v["Net revenue"];return d?fp(v[b]/d):""}return fk(v[k])}
+function renderPLE(){const en=st.plEn;const B=D.bud.filter(r=>r[3]===en);const M=k=>MON.map((_,i)=>sum(B.map(r=>mv(r,k,i))));
+  const nr=M("nr"),cg=M("cogs"),p1=M("pc1"),cm=M("com"),fl=M("ful"),p2=M("pc2"),mk=M("mkt"),p3=M("pc3");
+  const ox={};D.opex.filter(r=>r[2]===en).forEach(r=>{ox[r[0]]=ox[r[0]]||Array(12).fill(0);r.slice(3,15).forEach((v,i)=>ox[r[0]][i]+=v)});
+  const ol=OXL.filter(l=>ox[l]&&sum(ox[l].map(Math.abs))>0.05);const ot=MON.map((_,i)=>sum(ol.map(l=>ox[l][i])));const eb=p3.map((v,i)=>v+ot[i]);
+  const f26=a26({en:en})||Array(12).fill(0);
+  const r=(l,a,c)=>`<tr class="${c||""}"><td>${esc(l)}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(a))}</td></tr>`;
+  const rp=(l,a)=>`<tr class="p"><td>${l}</td>${a.map((v,i)=>`<td>${nr[i]?fp(v/nr[i]):""}</td>`).join("")}<td class="fy">${sum(nr)?fp(sum(a)/sum(nr)):""}</td></tr>`;
+  let tb=r("Net revenue",nr,"b")+r("Cost of goods",cg)+r("PC1",p1,"b t")+rp("PC1 %",p1)+r("Channel commissions",cm)+r("Fulfilment",fl)+r("PC2",p2,"b t")+rp("PC2 %",p2)+r("Marketing",mk)+r("PC3",p3,"b t")+rp("PC3 %",p3);
+  ol.forEach(l=>tb+=r(l,ox[l],"n"));tb+=r("Total opex",ot)+r("EBITDA",eb,"b t")+rp("EBITDA %",eb);
+  if(sum(f26.map(Math.abs))>0.5)tb+=`<tr class="t"><td>FY26 Actuals net revenue</td>${f26.map((v,i)=>`<td class="${i>=10?"fct":""}">${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(f26))}</td></tr>`;
+  let hs="";
+  if(en==="Tutti Frutti Direct Ltd"&&D.tfl){const T=D.tfl,ob=D.tflb;const g=k=>(T.find(x=>x[0]===k)||[]).slice(1,13);
+    const P=new Set(["PC1","PC2","PC3","EBITDA","Operating profit (EBIT)","Profit before tax","Net profit","Net revenue"]);
+    const ht=T.map(x=>`<tr class="${P.has(x[0])?"b"+(x[0]==="Net revenue"?"":" t"):""}"><td>${esc(x[0])}</td>${x.slice(1,13).map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(x.slice(1,13)))}</td><td>${fk(x[13])}</td></tr>`).join("");
+    const tbE=sum(eb),oth=ob["PC3"][1]+ob["PC3"][2]+ob["PC3"][3]+ob["PC3"][4],tflE=sum(g("EBITDA"));const sal=tflE-tbE-oth;
+    const rc=[["Tutti Bambini EBITDA in Tutti Frutti Direct Ltd (budget)",tbE,"b"],["Other brands sold through the entity (PC3)",oth,""],["Salaries: group roles at full cost in the entity, AP-cost roles out",sal,""],["Tutti Frutti Direct Ltd EBITDA (HSBC)",tflE,"b t"]];
+    hs=`<section><div class="sh"><h3>Tutti Frutti Direct Ltd P&amp;L as sent to HSBC</h3><span class="src">All brands · FY27 Budget · ${CU}</span></div>
+     <div class="sc"><table><thead><tr><th></th>${MON.map(x=>`<th>${x}</th>`).join("")}<th class="fy">FY27 Budget</th><th>YTD Sep-26</th></tr></thead><tbody>${ht}</tbody></table></div></section>
+     <section style="max-width:760px"><div class="sh"><h3>EBITDA reconciliation</h3><span class="src">FY27 Budget · ${CU}</span></div><table><tbody>${rc.map(([l,v,c])=>`<tr class="${c}"><td>${esc(l)}</td><td class="fy">${fk(v)}</td></tr>`).join("")}</tbody></table></section>`}
+  out().innerHTML=`<h2>P&amp;L · ${esc(en)}</h2><div class="bar">${sel("ple","Legal entity",[["","All entities"]].concat(ENS.filter(e=>D.bud.some(x=>x[3]===e&&Math.abs(fyb(x,"nr"))>0.5)).map(e=>[e,e])),en)}</div>
+  <section><div class="sh"><h3>iL Tutto in ${esc(en)}</h3><span class="src">FY27 Budget · ${CU}</span></div>
+   <div class="sc"><table><thead><tr><th>${CU}</th>${MON.map(x=>`<th>${x}</th>`).join("")}<th class="fy">FY27 Budget</th></tr></thead><tbody>${tb}</tbody></table></div></section>${hs}`;
+  document.getElementById("ple").onchange=e=>{st.plEn=e.target.value;renderPL()}}
+function renderPL(){if(st.plEn)return renderPLE();const yrs=["25","26","27"],R={},F={};yrs.forEach(y=>{R[y]=plMonthly(y);const c=plCols(R[y],y,"q");F[y]=c[c.length-1].v});
+  let cols;if(st.plMode==="fy")cols=[{h:"FY25 Actual",v:F["25"]},{h:"FY26 Actuals",v:F["26"],note:true},{h:"FY27 Budget",v:F["27"],fy:true},{h:"FY27 vs FY26",d:true},{h:"%",dp:true}];
+  else if(st.plYear==="v"||st.plYear==="vp"){const c7=plCols(R["27"],"27",st.plMode),c6=plCols(R["26"],"26",st.plMode);cols=c7.map((c,i)=>({h:c.fy?"FY27 vs FY26":c.h,fy:c.fy,vv:true,pc:st.plYear==="vp",a:c.v,b:c6[i].v}))}
+  else cols=plCols(R[st.plYear],st.plYear,st.plMode);
+  const th=`<tr><th>${CU}</th>`+cols.map(c=>`<th class="${c.fy?"fy":""}${c.F?" fct":""}">${c.h}${c.F||c.note?'<span class="tag">F</span>':""}</th>`).join("")+"</tr>";
+  let tb="";PLD.forEach(([k,l,c])=>{tb+=`<tr class="${c}"><td>${l}</td>`+cols.map(col=>{
+      if(col.d){if(k.startsWith("%")){const b=k.slice(1);const a=F["27"][b]/F["27"]["Net revenue"]-F["26"][b]/F["26"]["Net revenue"];const bp=Math.round(a*10000);return `<td class="${cls(bp)}">${bp?(bp<0?"(":"")+Math.abs(bp).toLocaleString("en-GB")+" bps"+(bp<0?")":""):""}</td>`}
+        const a=F["27"][k]-F["26"][k];return `<td class="${cls(a)}">${fk(a)}</td>`}
+      if(col.dp){if(k.startsWith("%"))return "<td></td>";const b=F["26"][k];const a=F["27"][k]-b;return `<td class="${cls(a)}">${Math.abs(b)>0.5?fp(a/Math.abs(b)):""}</td>`}
+      if(col.vv){if(k.startsWith("%")){const b=k.slice(1);const na=col.a["Net revenue"],nb=col.b["Net revenue"];if(!na||!nb)return `<td class="${col.fy?"fy":""}"></td>`;const bp=Math.round((col.a[b]/na-col.b[b]/nb)*10000);return `<td class="${col.fy?"fy ":""}${cls(bp)}">${bp?(bp<0?"(":"")+Math.abs(bp).toLocaleString("en-GB")+" bps"+(bp<0?")":""):"-"}</td>`}
+        const a=col.a[k]-col.b[k];if(col.pc){const bb=col.b[k];return `<td class="${col.fy?"fy ":""}${cls(a)}">${Math.abs(bb)>0.5?fp(a/Math.abs(bb)):""}</td>`}return `<td class="${col.fy?"fy ":""}${cls(a)}">${fk(a)}</td>`}
+      return `<td class="${col.fy?"fy":""}${col.F?" fct":""}">${cell(k,col)}</td>`}).join("")+"</tr>"});
+  const ser=[{name:"FY25 Actual",short:"FY25",color:C.sand,vals:R["25"][st.plChart]},{name:"FY26 Actuals",short:"FY26",color:C.peach,vals:R["26"][st.plChart],fcFrom:10},{name:"FY27 Budget",short:"FY27",color:C.g1,vals:R["27"][st.plChart],w:3}];
+  const b27={},a=r=>st.brg==="ch"?r[1]:r[2],f26={};D.bud.forEach(r=>b27[a(r)]=(b27[a(r)]||0)+fyb(r,"nr"));D.a26.forEach(r=>f26[a(r)]=(f26[a(r)]||0)+a26s(r,"nr"));
+  const ks=(st.brg==="ch"?CHS:RGS).filter(k=>Math.abs((b27[k]||0)-(f26[k]||0))>0.5);
+  const steps=[{l:"FY26 Actuals",v:F["26"]["Net revenue"],tot:1}].concat(ks.map(k=>({l:k,v:(b27[k]||0)-(f26[k]||0)}))).concat([{l:"FY27 Budget",v:F["27"]["Net revenue"],tot:1}]);
+  out().innerHTML=`<h2>P&amp;L</h2><div class="bar">${sel("ple","Legal entity",[["","All entities"]].concat(ENS.filter(e=>D.bud.some(x=>x[3]===e&&Math.abs(fyb(x,"nr"))>0.5)).map(e=>[e,e])),"")}</div>
+  <section><div class="sh"><h3>Brand P&amp;L</h3><div class="bar" style="margin:0">${seg("plm",[["fy","Full year"],["q","Quarters"],["m","Months"]],st.plMode)}${st.plMode==="fy"?"":seg("ply",[["27","FY27 Budget"],["26","FY26 Actuals"],["25","FY25 Actual"],["v","FY27 vs FY26"],["vp","FY27 vs FY26 %"]],st.plYear)}</div></div>
+   <div class="sc"><table><thead>${th}</thead><tbody>${tb}</tbody></table></div></section>
+  <section><div class="sh"><h3>Monthly trend</h3>${seg("plc",[["Net revenue","Net revenue"],["PC3","PC3"],["EBITDA","EBITDA"]],st.plChart)}</div>
+   ${legend([{name:"FY25 Actual",color:C.sand},{name:"FY26 Actuals",color:C.peach},{name:"FY27 Budget",color:C.g1},{name:"Nov-Dec 26 forecast",fc:true}])}
+   <div class="sc">${lines({labels:MON,series:ser})}</div></section>`;
+  document.getElementById("ple").onchange=e=>{st.plEn=e.target.value;renderPL()};bindSeg("plc",v=>{st.plChart=v;renderPL()});bindSeg("plm",v=>{st.plMode=v;renderPL()});bindSeg("ply",v=>{st.plYear=v;renderPL()});bindSeg("brg",v=>{st.brg=v;renderPL()})}
+
+/* ================= EXPLORER ================= */
+const MEAS=[["gs","Gross sales"],["reb","Rebates"],["nr","Net revenue"],["cogs","Cost of goods"],["pc1","PC1"],["com","Channel commissions"],["ful","Fulfilment"],["pc2","PC2"],["mkt","Marketing"],["pc3","PC3"]];
+const DIM={ch:[1,"Channel"],rg:[2,"Region"],cu:[0,"Customer"],en:[3,"Legal entity"]};
+function exRows(skip){const e=st.ex;return D.bud.filter(r=>Object.keys(DIM).every(k=>k===skip||!e[k]||r[DIM[k][0]]===e[k]))}
+function optsFor(k){const rows=exRows(k),t={};rows.forEach(r=>{const v=r[DIM[k][0]];t[v]=(t[v]||0)+fyb(r,"nr")});
+  let keys=Object.keys(t).filter(x=>x!=="-");keys=k==="ch"?keys.sort(ordCh):k==="rg"?keys.sort((a,b)=>RGS.indexOf(a)-RGS.indexOf(b)):keys.sort((a,b)=>t[b]-t[a]);if(st.ex[k]&&!keys.includes(st.ex[k]))keys.unshift(st.ex[k]);
+  return [["",{ch:"All channels",rg:"All regions",cu:"All customers",en:"All entities",ty:"All types"}[k]]].concat(keys.map(x=>[x,x]))}
+function renderEX(){const e=st.ex,rows=exRows();const di=DIM[e.rows][0];const grp={};rows.forEach(r=>{const k=r[di];if(!grp[k])grp[k]=Array(12).fill(0);for(let i=0;i<12;i++)grp[k][i]+=mv(r,e.meas,i)});
+  const keys=Object.keys(grp).filter(k=>sum(grp[k].map(Math.abs))>0.05).sort((a,b)=>Math.abs(sum(grp[b]))-Math.abs(sum(grp[a])));const tot=Array(12).fill(0);keys.forEach(k=>grp[k].forEach((v,i)=>tot[i]+=v));const T=sum(tot);
+  const S={};["nr","pc1","pc2","mkt","pc3"].forEach(m=>S[m]=sum(rows.map(r=>fyb(r,m))));
+  const strip=`<div class="sc"><table class="strip"><thead><tr><th>Selection</th><th>Net revenue</th><th>PC1</th><th>PC1 %</th><th>PC2</th><th>PC2 %</th><th>Marketing</th><th>PC3</th><th>PC3 %</th></tr></thead>
+   <tbody><tr class="b"><td>${esc(selLabel())}</td><td>${fk(S.nr)}</td><td>${fk(S.pc1)}</td><td>${S.nr?fp(S.pc1/S.nr):""}</td><td>${fk(S.pc2)}</td><td>${S.nr?fp(S.pc2/S.nr):""}</td><td>${fk(S.mkt)}</td><td>${fk(S.pc3)}</td><td>${S.nr?fp(S.pc3/S.nr):""}</td></tr></tbody></table></div>`;
+  const PAL=[C.g1,C.g2,C.peach,C.terra,C.sand,C.g3,C.mut];const top=keys.slice(0,6),rest=keys.slice(6);
+  const per=e.per==="q";const lab=per?["Q1","Q2","Q3","Q4"]:MON;const agg=a=>per?[0,1,2,3].map(q=>sum(a.slice(q*3,q*3+3))):a;
+  const series=top.map((k,i)=>({name:k,color:PAL[i],vals:agg(grp[k])}));if(rest.length)series.push({name:"All other",color:C.grey,vals:agg(MON.map((_,i)=>sum(rest.map(k=>grp[k][i]))))});
+  const th=`<tr><th>${DIM[e.rows][1]}</th>${lab.map(c=>`<th>${c}</th>`).join("")}<th class="fy">FY27 Budget</th><th>Share</th></tr>`;
+  let tb=keys.map(k=>{const a=agg(grp[k]),s=sum(a);return `<tr class="ck" data-k="${esc(k)}"><td>${esc(k)}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(s)}</td><td>${T?fp(s/T):""}</td></tr>`}).join("");
+  tb+=`<tr class="b t"><td>Total</td>${agg(tot).map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(T)}</td><td>${T?"100.0%":""}</td></tr>`;
+  if(e.meas!=="nr"&&e.meas!=="gs"){const nr=Array(12).fill(0);rows.forEach(r=>{for(let i=0;i<12;i++)nr[i]+=mv(r,"nr",i)});const an=agg(nr);tb+=`<tr class="p"><td>% of net revenue</td>${agg(tot).map((v,i)=>`<td>${an[i]?fp(v/an[i]):""}</td>`).join("")}<td class="fy">${sum(nr)?fp(T/sum(nr)):""}</td><td></td></tr>`}
+  const anyF=Object.keys(DIM).some(k=>e[k]);const neg=["cogs","com","ful","mkt","reb"].includes(e.meas);
+  out().innerHTML=`<h2>Budget explorer</h2>
+  <section><div class="bar">${sel("fch","Channel",optsFor("ch"),e.ch)}${sel("frg","Region",optsFor("rg"),e.rg)}${sel("fcu","Customer",optsFor("cu"),e.cu)}${sel("fen","Legal entity",optsFor("en"),e.en)}
+   ${anyF?`<button class="reset" id="rst" type="button">Clear filters</button>`:""}</div>${strip}</section>
+  <section><div class="sh"><div class="bar" style="margin:0">${sel("frw","Rows",Object.keys(DIM).map(k=>[k,DIM[k][1]]),e.rows)}${sel("fms","Measure",MEAS,e.meas)}<div class="f"><label>Period</label>${seg("fpe",[["m","Months"],["q","Quarters"]],e.per)}</div></div><span class="src">FY27 Budget · ${CU}</span></div>
+   ${legend(series.map(s=>({name:s.name,color:s.color})))}
+   <div class="sc">${stack({labels:lab,series:neg?series.map(s=>({...s,vals:s.vals.map(v=>-v)})):series,H:per?240:280,W:per?700:1100})}</div>
+   <div class="sc" style="margin-top:12px"><table><thead>${th}</thead><tbody>${tb}</tbody></table></div></section>`;
+  const on=(id,k)=>{document.getElementById(id).onchange=ev=>{st.ex[k]=ev.target.value;save();renderEX()}};
+  on("fch","ch");on("frg","rg");on("fcu","cu");on("fen","en");on("frw","rows");on("fms","meas");
+  bindSeg("fpe",v=>{st.ex.per=v;save();renderEX()});
+  const r=document.getElementById("rst");if(r)r.onclick=()=>{Object.keys(DIM).forEach(k=>st.ex[k]="");save();renderEX()};
+  document.querySelectorAll("tr.ck").forEach(tr=>tr.onclick=()=>{const k=e.rows;st.ex[k]=tr.dataset.k;const nx={ch:"cu",rg:"ch",en:"cu",ty:"cu"}[k];if(nx)st.ex.rows=nx;save();renderEX()})}
+function selLabel(){const e=st.ex,p=[e.ch,e.rg,e.cu,e.en].filter(Boolean);return p.length?p.join(" · "):"iL Tutto total"}
+
+/* ================= FY26 ACTUALS ================= */
+function renderAC(){const a=st.ac,fc=new Set([10,11]),AM=a.m;const L=D.a26.filter(r=>(!a.ch||r[1]===a.ch)&&(!a.rg||r[2]===a.rg));
+  const byc={};L.forEach(r=>{byc[r[1]]=byc[r[1]]||Array(12).fill(0);for(let i=0;i<12;i++)byc[r[1]][i]+=a26i(r,AM,i)});const chs=Object.keys(byc).sort(ordCh);const CO=CC();
+  const ns=stack({labels:MON,series:chs.map(c=>({name:c,color:CO[c],vals:byc[c]})),fc,H:260,W:1000});
+  const di={cu:0,ch:1,rg:2}[a.rows];const g={};L.forEach(r=>{const k=r[di];g[k]=g[k]||Array(12).fill(0);for(let i=0;i<12;i++)g[k][i]+=a26i(r,AM,i)});
+  const keys=Object.keys(g).sort((x,y)=>a.rows==="ch"?ordCh(x,y):sum(g[y])-sum(g[x]));const tot=MON.map((_,i)=>sum(keys.map(k=>g[k][i])));
+  const hd=`<tr><th>${{cu:"Customer",ch:"Channel",rg:"Region"}[a.rows]}</th>${MON.map((m,i)=>`<th class="${fc.has(i)?"fct":""}">${m}${fc.has(i)?'<span class="tag">F</span>':""}</th>`).join("")}<th>Jan-Oct actual</th><th class="fct">Nov-Dec forecast</th><th class="fy">FY26 Actuals</th></tr>`;
+  const r1=(l,v,c)=>`<tr class="${c||""}"><td>${esc(l)}</td>${v.map((x,i)=>`<td class="${fc.has(i)?"fct":""}">${fk(x)}</td>`).join("")}<td>${fk(sum(v.slice(0,10)))}</td><td class="fct">${fk(sum(v.slice(10)))}</td><td class="fy">${fk(sum(v))}</td></tr>`;
+  out().innerHTML=`<h2>FY26 Actuals</h2>
+  <section><div class="bar"><div class="f"><label>Measure</label>${seg("acm",[["nr","Net revenue"],["gs","Gross sales"]],AM)}</div>${sel("ach","Channel",[["","All channels"]].concat(CHS.map(c=>[c,c])),a.ch)}${sel("arg","Region",[["","All regions"]].concat(RGS.map(x=>[x,x])),a.rg)}${sel("arw","Rows",[["cu","Customer"],["ch","Channel"],["rg","Region"]],a.rows)}</div>
+   <div class="sh"><h3>${AM==="gs"?"Gross sales":"Net revenue"} by channel</h3><span class="src">${CU} · NetSuite Jan-Oct · Nov-Dec forecast</span></div>
+   ${legend(chs.map(c=>({name:c,color:CO[c]})).concat([{name:"Forecast",fc:true}]))}<div class="sc">${ns}</div>
+   <div class="sc" style="margin-top:12px"><table><thead>${hd}</thead><tbody>${keys.map(k=>r1(k,g[k])).join("")+r1(AM==="gs"?"Gross sales":"Net revenue",tot,"b t")}</tbody></table></div></section>`;
+  bindSeg("acm",v=>{st.ac.m=v;renderAC()});[["ach","ch"],["arg","rg"],["arw","rows"]].forEach(([id,k])=>{document.getElementById(id).onchange=e=>{st.ac[k]=e.target.value;renderAC()}})}
+
+
+/* ================= MARKETING ================= */
+function renderMK(){const m=st.mk;const R=D.bud.filter(r=>!m.ch||r[1]===m.ch);
+  const cu={};R.forEach(r=>{const k=r[0];cu[k]=cu[k]||{ch:r[1],rg:r[2],v:Array(12).fill(0),nr:0};for(let i=0;i<12;i++)cu[k].v[i]-=mv(r,"mkt",i);cu[k].nr+=fyb(r,"nr")});
+  const ks=Object.keys(cu).filter(k=>sum(cu[k].v.map(Math.abs))>0.05).sort((a,b)=>sum(cu[b].v)-sum(cu[a].v));
+  const tot=MON.map((_,i)=>sum(ks.map(k=>cu[k].v[i])));const T=sum(tot);const NR=sum(R.map(r=>fyb(r,"nr")));
+  const om=D.pl["Other Marketing"]["27"].map(v=>-v),OM=sum(om);const f26=D.pl.Marketing["26"].map(v=>-v),F26=sum(f26);const o26=D.pl["Other Marketing"]["26"].map(v=>-v);
+  const PAL=[C.g1,C.peach,C.g2,C.terra,C.sand,C.g3,C.grey];
+  const row=(l,a,c,b,rg)=>`<tr class="${c||""}"><td>${esc(l)}</td><td class="l">${esc(rg||"")}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(a))}</td><td>${T&&c!=="p"?fp(sum(a)/T):""}</td><td>${b>0.5?fp(sum(a)/b):""}</td></tr>`;
+  let tb="";CHS.forEach(ch=>{const it=ks.filter(k=>cu[k].ch===ch);if(!it.length)return;const t=MON.map((_,i)=>sum(it.map(k=>cu[k].v[i])));
+    tb+=row(ch,t,"cat",sum(it.map(k=>cu[k].nr)));it.forEach(k=>tb+=row(k,cu[k].v,"n",cu[k].nr,cu[k].rg))});
+  tb+=row(m.ch?m.ch+" marketing in PC3":"Marketing in PC3",tot,"b t",NR);
+  if(!m.ch){tb+=row("Other marketing (brand overheads)",om,"",null)+row("Total marketing spend",tot.map((v,i)=>v+om[i]),"b t",NR);
+    tb+=`<tr class="p"><td>FY26 Actuals marketing in PC3</td><td></td>${f26.map((v,i)=>`<td class="${i>=10?"fct":""}">${fk(v)}</td>`).join("")}<td class="fy">${fk(F26)}</td><td></td><td>${fp(F26/sum(D.pl["Net revenue"]["26"]))}</td></tr>`;
+    tb+=`<tr class="p"><td>FY26 Actuals other marketing</td><td></td>${o26.map((v,i)=>`<td class="${i>=10?"fct":""}">${fk(v)}</td>`).join("")}<td class="fy">${fk(sum(o26))}</td><td></td><td></td></tr>`}
+  const g=!m.ch&&F26?T/F26-1:null;const top=ks.slice(0,4);
+  const ser=ks.slice(0,6).map((k,i)=>({name:k,color:PAL[i],vals:cu[k].v}));if(ks.length>6)ser.push({name:"All other",color:C.grey,vals:MON.map((_,i)=>sum(ks.slice(6).map(k=>cu[k].v[i])))});
+  document.getElementById("app").innerHTML=`<div class="chips">${seg("mch",[["","All channels"]].concat(CHS.slice(0,2).map(c=>[c,c])),m.ch)}</div>
+  <h2>${m.ch?esc(m.ch)+" marketing":"Marketing"}</h2>
+  <div class="hl"><div class="big"><b>${CS}${fk(T)}k</b><span>FY27 marketing in PC3${NR?" · "+fp(T/NR)+" of net revenue":""}${g!=null?` · FY26 ${CS}${fk(F26)}k <em>${g>=0?"+":"-"}${(Math.abs(g)*100).toFixed(1)}%</em>`:""}</span></div>
+   <div class="rest">${top.map(k=>`<div><b>${CS}${fk(sum(cu[k].v))}k</b><span>${esc(k)}${cu[k].nr>0.5?" · "+fp(sum(cu[k].v)/cu[k].nr)+" of NR":""}</span></div>`).join("")}${!m.ch&&top.length<4?`<div><b>${CS}${fk(OM)}k</b><span>Other marketing (brand overheads)</span></div>`:""}</div></div>
+  <section><div class="sh"><h3>Spend by month</h3><span class="src">FY27 Budget · ${CU}</span></div>
+   ${legend(ser.map(x=>({name:x.name,color:x.color})))}<div class="sc">${stack({labels:MON,series:ser,H:240})}</div></section>
+  <section><div class="sh"><h3>By customer</h3><span class="src">FY27 Budget · ${CU}</span></div>
+   <div class="sc"><table><thead><tr><th></th><th style="text-align:left">Region</th>${MON.map(x=>`<th>${x}</th>`).join("")}<th class="fy">FY27 Budget</th><th>Share</th><th>% of net revenue</th></tr></thead><tbody>${tb}</tbody></table></div></section>
+  <div class="two"><section><div class="sh"><h3>Marketing in PC3 by region and channel</h3><span class="src">FY27 Budget · ${CU}</span></div><div class="sc">${mkPL()}</div></section>
+   <section><div class="sh"><h3>Marketing in PC3 by legal entity</h3><span class="src">FY27 Budget · ${CU}</span></div><div class="sc">${mkEN()}</div></section></div>`;
+  bindSeg("mch",v=>{st.mk.ch=v;renderMK()})}
+function mkEN(){const c={},t={};D.bud.forEach(r=>{const k=r[3]+"|"+r[1];c[k]=c[k]||[0,0];c[k][0]-=fyb(r,"mkt");c[k][1]+=fyb(r,"nr");t[r[3]]=t[r[3]]||[0,0];t[r[3]][0]-=fyb(r,"mkt");t[r[3]][1]+=fyb(r,"nr")});
+  const rw=(l,v,cl)=>`<tr class="${cl}"><td>${esc(l)}</td>${MON.length?"":""}<td>${fk(v[1])}</td><td class="fy">${fk(v[0])}</td><td>${v[1]>0.5?fp(v[0]/v[1]):""}</td></tr>`;
+  let h=`<table><thead><tr><th></th><th>Net revenue</th><th class="fy">Marketing</th><th>% of net revenue</th></tr></thead><tbody>`,T=[0,0];
+  ENS.forEach(e=>{if(!t[e]||(Math.abs(t[e][0])<0.05&&Math.abs(t[e][1])<0.5))return;T[0]+=t[e][0];T[1]+=t[e][1];h+=rw(e,t[e],"cat");CHS.forEach(ch=>{const v=c[e+"|"+ch];if(v&&Math.abs(v[0])>0.05)h+=rw(ch,v,"n")})});
+  return h+rw("Total",T,"b t")+"</tbody></table>"}
+function mkPL(){const c={};D.bud.forEach(r=>{const k=r[2]+"|"+r[1];c[k]=c[k]||[0,0];c[k][0]-=fyb(r,"mkt");c[k][1]+=fyb(r,"nr")});
+  let t=`<table><thead><tr><th></th><th class="fy">Marketing</th><th>% of net revenue</th></tr></thead><tbody>`,T=[0,0];
+  RGS.forEach(R=>{const cs=CHS.filter(x=>c[R+"|"+x]&&Math.abs(c[R+"|"+x][0])>0.05);if(!cs.length)return;const s=[0,0];CHS.forEach(x=>{if(c[R+"|"+x]){s[0]+=c[R+"|"+x][0];s[1]+=c[R+"|"+x][1]}});T[0]+=s[0];T[1]+=s[1];
+    t+=`<tr class="cat"><td>${esc(R)}</td><td class="fy">${fk(s[0])}</td><td>${s[1]?fp(s[0]/s[1]):""}</td></tr>`+cs.map(x=>`<tr class="n"><td>${esc(x)}</td><td class="fy">${fk(c[R+"|"+x][0])}</td><td>${c[R+"|"+x][1]>0.5?fp(c[R+"|"+x][0]/c[R+"|"+x][1]):""}</td></tr>`).join("")});
+  return t+`<tr class="b t"><td>iL Tutto</td><td class="fy">${fk(T[0])}</td><td>${fp(T[0]/T[1])}</td></tr></tbody></table>`}
+
+
+function conv(src,cur){const o=JSON.parse(JSON.stringify(src));o.bud=o.bud.map(r=>[r[0],r[1],r[2],r[3],"-"].concat(r.slice(4)));if(cur==="GBP")return o;
+  const f=o.fx,f7=f["27"][0];const fxr=o.bud.find(r=>r[0]==="FX adjustment")||null;
+  o.bud.forEach(r=>{for(let k=0;k<6;k++)for(let i=0;i<12;i++){const j=5+k*12+i;r[j]=r[0]==="FX adjustment"?0:r[j]*f7}});
+  o.a26.forEach(r=>{for(let i=0;i<12;i++){r[3+i]*=f["26"][i];r[15+i]*=f["26"][i]}});
+  (o.sub||[]).forEach(r=>{for(let i=0;i<12;i++){r[3+i]*=f["26"][i];r[15+i]*=f["26"][i]}});
+  o.opex.forEach(r=>{for(let i=0;i<12;i++)r[3+i]*=f7});
+  const adj={"Net revenue":0,"Cost of goods":1,"Channel commissions":2,"Fulfilment":3,"Marketing":4};const src0=src.bud.find(r=>r[0]==="FX adjustment");
+  Object.keys(o.pl).forEach(k=>{const P=o.pl[k];["25","26"].forEach(y=>{P[y]=P[y].map((v,i)=>v*f[y][i])});P["27"]=P["27"].map((v,i)=>(v-(src0&&adj[k]!=null?src0[4+adj[k]*12+i]:0))*f7)});
+  if(o.avr){Object.keys(o.avr.pl).forEach(k=>{o.avr.pl[k]=o.avr.pl[k].map((v,i)=>v*f["26"][i])});["rf","act","cg"].forEach(q=>(o.avr[q]||[]).forEach(r=>{for(let i=0;i<12;i++)r[3+i]*=f["26"][i]}))}
+  return o}
+function setCur(){CU="k "+st.cur;CS=st.cur==="AUD"?"A$":"£";D=conv(D0,st.cur)}
+function out(){return document.getElementById("sub")||document.getElementById("app")}
+function renderDet(){document.getElementById("app").innerHTML=`<div class="bar">${seg("dsg",[["pl","P&L"],["ex","Budget explorer"]],st.det)}</div><div id="sub"></div>`;
+  bindSeg("dsg",v=>{st.det=v;renderDet()});if(st.det==="ac")st.det="pl";({pl:renderPL,ex:renderEX})[st.det]()}
+/* ================= ACTUALS VS REFORECAST ================= */
+const AVR_OX=["3PL & Warehouse","Salaries","Professional & Consultancy","Audit & Tax Compliance","Other Non-allocated COGS","Systems & Software","Office","Insurance","New Product Development","Travel & Entertainment","Other Marketing","Bank Charges","Other Cost"];
+function avrPL(P){const z=()=>Array(12).fill(0),g=k=>(P[k]||z()).slice(),add=(a,b)=>a.map((v,i)=>v+b[i]);const r={};
+  ["Net revenue","Cost of goods","Channel commissions","Fulfilment","FBA storage and other","Marketing"].concat(AVR_OX).forEach(k=>r[k]=g(k));
+  r.Fulfilment=add(r.Fulfilment,r["FBA storage and other"]);r.PC1=add(r["Net revenue"],r["Cost of goods"]);r.PC2=add(add(r.PC1,r["Channel commissions"]),r.Fulfilment);r.PC3=add(r.PC2,r.Marketing);
+  r.OX=AVR_OX.reduce((a,k)=>add(a,r[k]),z());r.EBITDA=add(r.PC3,r.OX);return r}
+function avrGrp(dim){const di={cu:0,ch:1,rg:2}[dim],A=D.avr,g={},z=()=>Array(12).fill(0);
+  const put=(rows,j)=>(rows||[]).forEach(r=>{const k=dim==="cu"?r[1]+"\u0001"+r[0]:r[di];g[k]=g[k]||[z(),z(),z()];for(let i=0;i<12;i++)g[k][j][i]+=r[3+i]||0});
+  put(A.rf,0);put(A.act,1);put(A.cg,2);return g}
+function renderAVR(){const v=st.avr,A=D.avr,mo=A.mo,mn=MON[mo],ytd=x=>sum(x.slice(0,mo+1));
+  if(!AVR_DIMS.some(x=>x[0]===v.dim))v.dim=AVR_DIMS[0][0];
+  const pc=(a,n)=>Math.abs(n)>0.05?fp(a/n):"";
+  /* P&L */
+  const R=avrPL(Object.fromEntries(Object.keys(D.pl).map(k=>[k,D.pl[k][AVR_Y]]))),X=avrPL(A.pl),NR="Net revenue";
+  const L=[[NR,NR,"b"],["Cost of goods","Cost of goods",""],["PC1","PC1","b t"],["Channel commissions","Channel commissions",""],["Fulfilment","Fulfilment",""],["PC2","PC2","b t"],["Marketing","Marketing",""],["PC3","PC3","b t"],["OX","Total opex","ck"]].concat(v.ox?AVR_OX.filter(k=>Math.abs(sum(R[k]))+Math.abs(sum(X[k]))>0.5).map(k=>[k,k,"n"]):[]).concat([["EBITDA","EBITDA","b t"]]);
+  const pcell=(P,Q,f)=>{const b=f(P),a=f(Q),nb=f(R[NR]),na=f(X[NR]),d=a-b;return `<td>${fk(b)}</td><td class="pc">${pc(b,nb)}</td><td class="fy">${fk(a)}</td><td class="pc fy">${pc(a,na)}</td><td class="${cls(d)}">${fk(d)}</td>`};
+  const plr=L.map(([k,l,c])=>`<tr class="${c}"${k==="OX"?' data-ox="1"':""}><td>${esc(l)}${k==="OX"?(v.ox?" &#9662;":" &#9656;"):""}</td>${pcell(R[k],X[k],x=>x[mo])}${pcell(R[k],X[k],ytd)}</tr>`).join("");
+  /* Net revenue */
+  const g=avrGrp(v.dim),live=k=>g[k]&&(Math.abs(g[k][0][mo])+Math.abs(g[k][1][mo])+Math.abs(ytd(g[k][0]))+Math.abs(ytd(g[k][1])))>0.5;
+  const ncell=(t,f)=>{const b=f(t[0]),a=f(t[1]),d=a-b,c=f(t[2]);if(Math.abs(c)<Math.max(0.05,Math.abs(a)*0.05))return `<td>${fk(b)}</td><td class="fy">${fk(a)}</td><td class="${cls(d)}">${fk(d)}</td><td class="${cls(d)}">${Math.abs(b)>0.5?fp(d/Math.abs(b)):""}</td><td class="pc"></td>`;return `<td>${fk(b)}</td><td class="fy">${fk(a)}</td><td class="${cls(d)}">${fk(d)}</td><td class="${cls(d)}">${Math.abs(b)>0.5?fp(d/Math.abs(b)):""}</td><td class="pc">${pc(a+c,a)}</td>`};
+  const both=t=>ncell(t,x=>x[mo])+ncell(t,ytd);
+  const addT=(a,b)=>a.map((x,j)=>x.map((y,i)=>y+b[j][i]));const Z=()=>[0,1,2].map(()=>Array(12).fill(0));
+  let nrr="",bars=[],tot=Z();
+  const chOrd=ks=>AVR_CHO.filter(c=>ks.includes(c)).concat(ks.filter(c=>!AVR_CHO.includes(c)));
+  if(v.dim==="cu"){const by={};Object.keys(g).filter(live).forEach(k=>{const [ch,cu]=k.split("\u0001");(by[ch]=by[ch]||[]).push([cu,g[k]])});
+    chOrd(Object.keys(by)).forEach(ch=>{const it=by[ch].sort((x,y)=>Math.abs(y[1][0][mo])-Math.abs(x[1][0][mo])||Math.abs(y[1][1][mo])-Math.abs(x[1][1][mo]));
+      const st0=it.reduce((a,x)=>addT(a,x[1]),Z());tot=addT(tot,st0);
+      if(it.length>1||it[0][0]!==ch){nrr+=`<tr class="cat"><td>${esc(ch)}</td>${both(st0)}</tr>`;it.forEach(([cu,t])=>{nrr+=`<tr class="n"><td>${esc(cu)}</td>${both(t)}</tr>`;bars.push({l:cu,d:t[1][mo]-t[0][mo]})})}
+      else{nrr+=`<tr class="b"><td>${esc(ch)}</td>${both(st0)}</tr>`;bars.push({l:ch,d:st0[1][mo]-st0[0][mo]})}});
+    bars=bars.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,15)}
+  else{const ks=Object.keys(g).filter(live),ord=v.dim==="ch"?chOrd(ks):v.dim==="rg"?AVR_RGO.filter(c=>ks.includes(c)).concat(ks.filter(c=>!AVR_RGO.includes(c))):ks;
+    ord.forEach(k=>{tot=addT(tot,g[k]);nrr+=`<tr><td>${esc(k)}</td>${both(g[k])}</tr>`;bars.push({l:k,d:g[k][1][mo]-g[k][0][mo]})})}
+  tot[2]=X["Cost of goods"].slice();nrr+=`<tr class="b t"><td>Net revenue</td>${both(tot)}</tr>`;
+  const hd=(a,b)=>`<thead><tr><th></th><th colspan="5" style="text-align:center">${mn} 26</th><th colspan="5" style="text-align:center">YTD ${mn} 26</th></tr><tr><th></th>${(a+b).repeat(1)}</tr></thead>`;
+  const plh=`<th>Reforecast</th><th class="pc">%</th><th class="fy">Actual</th><th class="pc fy">%</th><th>Var</th>`,nrh=`<th>Reforecast</th><th class="fy">Actual</th><th>Var</th><th>Var %</th><th class="pc">PC1 %</th>`;
+  document.getElementById("app").innerHTML=`<h2>${mn} 26 Actuals vs Reforecast</h2>
+  <section><div class="sh"><h3>P&amp;L</h3><span class="src">${CU}</span></div>
+   <div class="sc"><table class="avr">${hd(plh,plh)}<tbody>${plr}</tbody></table></div></section>
+  <section><div class="sh"><h3>Net revenue</h3><span class="src">${CU}</span></div><div class="chips">${seg("avrd",AVR_DIMS,v.dim)}</div>
+   <div class="sc"><table class="avr">${hd(nrh,nrh)}<tbody>${nrr}</tbody></table></div>
+   <div class="sh" style="margin-top:18px"><h3>${mn} 26 net revenue variance vs reforecast</h3><span class="src">${CU}</span></div>${avrBars(bars)}</section>`;
+  bindSeg("avrd",x=>{st.avr.dim=x;renderAVR()});const ox=document.querySelector("tr[data-ox]");if(ox){ox.style.cursor="pointer";ox.onclick=()=>{st.avr.ox=!st.avr.ox;renderAVR()}}}
+function avrBars(b){if(!b.length)return "";const W=720,rh=24,L=190,R=70,H=b.length*rh+10,mx=Math.max(1,...b.map(x=>Math.abs(x.d)));const c=(W-L-R)/2+L,s=(W-L-R)/2/mx;
+  let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto"><line x1="${c}" x2="${c}" y1="0" y2="${H}" stroke="currentColor" stroke-opacity=".25"/>`;
+  b.forEach((x,i)=>{const y=i*rh+5,w=Math.abs(x.d)*s,pos=x.d>=0;o+=`<text x="${L-10}" y="${y+15}" text-anchor="end" font-size="12" fill="currentColor">${esc(x.l)}</text><rect x="${pos?c:c-w}" y="${y+3}" width="${Math.max(w,0.5)}" height="${rh-8}" fill="var(${pos?"--good":"--bad"})" opacity=".85"><title>${esc(x.l)}: ${fk(x.d)}</title></rect><text x="${pos?c+w+6:c-w-6}" y="${y+15}" text-anchor="${pos?"start":"end"}" font-size="12" fill="currentColor">${fk(x.d)}</text>`});
+  return o+"</svg>"}
+
+const AVR_DIMS=[["ch", "Channel"], ["cu", "Customer"], ["rg", "Region"]];
+const AVR_CHO=CHS,AVR_RGO=RGS;
+function render(){if(!D)return;pal();({avr:renderAVR,plan:renderPlan,marketing:renderMK,opex:renderOX,detail:renderDet})[st.tab]()}
+const mq=window.matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+nav();
+try{D0=JSON.parse(document.getElementById("iltdata").textContent);setCur();route()}catch(e){document.getElementById("app").innerHTML=`<div class="load">The budget data could not be loaded. Reload the page to try again.</div>`}
+})();
+
+</script>
+</body></html>
