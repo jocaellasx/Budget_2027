@@ -62,5 +62,23 @@ for e,ls in dn.items():
             y,mm=mon[i]
             if WK[i]>='2027-01-01' and WK[i]<'2028-01-01': arr[min(11,mm-1) if y==2027 else 11]+=v*1000
     DN[e]['mo']={k:[round(x) for x in v] for k,v in DM.items()}
-json.dump({'m':OUT,'dn':DN,'asof':'Heroes Cash Flow, week of 14-Dec-26, Downside (Nexxus off), 2027'},open('/tmp/w/data/ent.json','w'))
+# Tutti Bambini sold through ONC (Amazon EU) and BOB (Amazon US + wholesale US), FY27 budget by legal entity (master v2 D_Ventas, USD)
+import pickle
+TH,TR=pickle.load(open('/tmp/w/data/tut_rows.pkl','rb'));tx={h:i for i,h in enumerate(TH)}
+EMAP={'ONCO GROUP LIMITED':'ONC','BOBA INC':'BOB'};TUT={}
+for r in TR:
+    e=EMAP.get(r[8])
+    if not e: continue
+    rg='E' if r[10] in ('EU','GB','ROE') else 'U'
+    m=int(r[0])-1
+    v=[0,r[tx['Net revenue USD']] or 0,r[tx['Cost of goods USD']] or 0,r[tx['Channel commissions USD']] or 0,r[tx['Fulfilment and delivery USD']] or 0,0,r[tx['Marketing USD']] or 0]
+    for R_ in ('',rg):
+        a_=TUT.setdefault(R_,{}).setdefault(e,[[0.0]*7 for _ in range(12)])
+        for i in range(7): a_[m][i]+=v[i]
+TUT={R_:{e:[[round(x) for x in mm] for mm in v] for e,v in d.items()} for R_,d in TUT.items()}
+EBD=json.load(open('/tmp/w/data/downside_eb.json'))['ebE'];cols=EBD['cols'];EB={}
+for r in EBD['rows']:
+    if r['k'] in ('eb0','sv','cv','ebc'):
+        for e,c in (('ONC','Onco Group'),('KGP','KG Physio'),('BOB','Boba')): EB.setdefault(e,{})[r['k']]=round(r['v'][cols.index(c)]*1000)
+json.dump({'m':OUT,'dn':DN,'tut':TUT,'eb':EB,'asof':'Heroes Cash Flow, week of 14-Dec-26, Downside (Nexxus off), 2027'},open('/tmp/w/data/ent.json','w'))
 for e in DN: print(e,{k:round(v/1e3) for k,v in DN[e].items() if k!='mo'},{k:round(v/1e3) for k,v in OUT[''][  '20'][e].items() if k!='mo'})

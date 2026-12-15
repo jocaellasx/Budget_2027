@@ -56,6 +56,7 @@ const NOTES=[
  ["Opex","Amazon brands view only. FY27 opex from Beau (USD): 3PL & Warehouse 716k at 43.1m net revenue, scaled with revenue; all other opex fixed (2.10m), same in every scenario. Below the line items (corporate support, severance, incentives) excluded."],
  ["FY28","Demand flat on FY27 (after the revenue cut), same unit economics with Amazon fees +5% again, opex flat (3PL with revenue). Top N: tail still not restocked, so most tail SKUs sell out during FY28; listing impact continues."],
  ["Entities","ONC = Baby Uma + Trunki, KGP = Buzz, BOB = Boba (business segments mapped to the cashflow legal entities). Opex is not in these entities. Model trading cash = weekly cash file for the cashflow. Downside = Heroes cash flow, week of 14-Dec-26, Nexxus off, 2027; its entities also carry other flows (B2B AR of other businesses, financing, VAT, intercompany, exceptionals)."],
+ ["Tutti Bambini in entities","Tutti Bambini sold through ONC (Amazon EU) and BOB (Amazon US and wholesale US) as in the FY27 budget by legal entity (master budget v2), shown below PC3 in Entities; in the model cash as PC3 (no working capital). Costs paid in the entity (logistics, 3PL, opex) from the Downside."],
  ["Region","EU & UK = EU, UK and rest of Europe; US & Other = US, Canada, Australia and rest of world. Split by SKU, channel and month with the budget's regional mix; stock, purchases and working capital split by each SKU's budget units by region. Top N ranking stays by brand. FY26 actuals and opex are not split by region."],
  ["Original budget","Benchmark only: FY27 Budget as submitted (Consolidated 70), before the revenue cut and the Amazon fee rise."],
  ["Budget","All SKUs restocked. Budget after the revenue cut and with Amazon fees +5%."],
@@ -284,13 +285,15 @@ function entData(n,cu){const f=(cu||S.cu)==="usd"?1:1/FX;const K=String(n);
   const P=ENT.map(e=>pl(agg27(RB(e[2]),n,cu).t));const tot=pl(agg27(RB(["BOB","BUG","TRU","BUZ"]),n,cu).t);const E=S.rg?null:ebitda(tot,cu);
   const M=ENT.map(e=>{const x=D.ENT.m[S.rg||""][K][e[0]];const o={};for(const k in x)if(k!=="mo")o[k]=x[k]*f;return o;});
   const N=S.rg?null:ENT.map(e=>{const x=D.ENT.dn[e[0]]||{};const o={};for(const k in x)if(k!=="mo")o[k]=x[k]*f;return o;});
-  return{P,tot,E,M,N};}
+  const TT=ENT.map(e=>{const t=z();const a=((D.ENT.tut[S.rg||""]||{})[e[0]])||[];a.forEach(v=>add(t,v,f));return pl(t);});
+  return{P,tot,E,M,N,TT,f};}
 const ENTCF=[["Receipts",m=>m.rec,d=>d.cobros||0],["Marketing, fulfilment and commissions",m=>m.mkt,d=>d.mkt||0],["Purchases (POs, freight and duty)",m=>m.po,d=>d.pos||0]];
 const ENTDN=[["Logistics and 3PL","log"],["Opex paid in the entity","opex"],["Flexport financing (net)","fxpc"],["VAT","tax"],["Interest","int"],["Intercompany transfers","ic"],["Exceptionals","one"]];
 
 function entMonth(n,cu,ee){const f=(cu||S.cu)==="usd"?1:1/FX;const K=String(n);const es=ee==="ALL"?ENT.map(e=>e[0]):[ee];
   const z12=()=>MN.map(()=>0);const A={p:MN.map(()=>z()),pc3:z12(),dinv:z12(),dar:z12(),dpre:z12(),rec:z12(),mkt:z12(),po:z12()};
   for(const e of es){const mo=D.ENT.m[S.rg||""][K][e].mo;mo.p.forEach((v,m)=>add(A.p[m],v,f));for(const k of ["pc3","dinv","dar","dpre","rec","mkt","po"])mo[k].forEach((v,m)=>A[k][m]+=v*f);}
+  A.tut=MN.map(()=>z());for(const e of es){const a=((D.ENT.tut[S.rg||""]||{})[e])||[];a.forEach((v,m)=>add(A.tut[m],v,f));}
   A.cash=MN.map((_,m)=>A.rec[m]+A.mkt[m]+A.po[m]);A.val=MN.map((_,m)=>A.cash[m]-A.pc3[m]-A.dinv[m]-A.dar[m]-A.dpre[m]);
   let DN=null;if(!S.rg){DN={};for(const e of es){const mo=(D.ENT.dn[e]||{}).mo||{};for(const k in mo){DN[k]=DN[k]||z12();mo[k].forEach((v,m)=>DN[k][m]+=v*f);}}
     const g=k=>DN[k]||z12();DN.trade=MN.map((_,m)=>g("cobros")[m]+g("mkt")[m]+g("pos")[m]);DN.net=MN.map((_,m)=>Object.keys(DN).filter(k=>!["trade","net"].includes(k)).reduce((s,k)=>s+DN[k][m],0));}
@@ -300,9 +303,13 @@ function vEnM(){const nm="FY27 "+snm(S.n);const {A,DN}=entMonth(S.n,S.cu,S.ee);c
   let h=`<div class="tw"><table><thead><tr><th>${sym()}k</th>${MN.map(m=>`<th>${m}</th>`).join("")}<th>FY27</th></tr></thead><tbody>`;
   for(const [k,l,cl] of ROWS){h+=`<tr class="${cl}"><td>${l}</td>${P.map(p=>{const v=val(p,k);return`<td>${k.endsWith("%")?fp(v):fk(v)}</td>`;}).join("")}<td>${k.endsWith("%")?fp(val(PT,k)):fk(val(PT,k))}</td></tr>`;}
   h+=`<tr class="sp"><td colspan="14"></td></tr>`;
+  {const tn=A.tut.map(v=>v[1]),tp=A.tut.map(v=>pl(v).pc3);h+=`<tr class="sp"><td colspan="14"></td></tr>`+r("Tutti Bambini in the entity, net revenue",tn,"s")+r("Tutti Bambini in the entity, PC3",tp,"s")+r("PC3 incl. Tutti Bambini",MN.map((_,m)=>P[m].pc3+tp[m]),"t");
+   if(DN){const lg=DN.log||MN.map(()=>0),op=DN.opex||MN.map(()=>0);h+=r("Logistics and 3PL paid in the entity (Downside)",lg,"s")+r("Opex paid in the entity (Downside)",op,"s")+r("EBITDA in the entity",MN.map((_,m)=>P[m].pc3+tp[m]+lg[m]+op[m]),"t");}
+   h+=`<tr class="sp"><td colspan="14"></td></tr>`;
+   A.cashT=MN.map((_,m)=>A.cash[m]+tp[m]);A.tp=tp;}
   h+=r("Stock released",A.dinv,"s")+r("Receivables released",A.dar,"s")+r("Supplier prepayments released",A.dpre,"s")+r("Timing and stock valuation",A.val,"s");
-  h+=r("Receipts",A.rec)+r("Marketing, fulfilment and commissions",A.mkt)+r("Purchases (POs, freight and duty)",A.po)+r("Trading cash, model",A.cash,"t");
-  if(DN){h+=r("Trading cash, Downside",DN.trade,"t")+r("Difference",MN.map((_,m)=>DN.trade[m]-A.cash[m]),"s");h+=`<tr class="sp"><td colspan="14"></td></tr>`;
+  h+=r("Receipts",A.rec)+r("Marketing, fulfilment and commissions",A.mkt)+r("Purchases (POs, freight and duty)",A.po)+r("Tutti Bambini in the entity (PC3, no working capital)",A.tp,"s")+r("Trading cash, model",A.cashT,"t");
+  if(DN){h+=r("Trading cash, Downside",DN.trade,"t")+r("Difference",MN.map((_,m)=>DN.trade[m]-A.cashT[m]),"s");h+=`<tr class="sp"><td colspan="14"></td></tr>`;
     for(const [l,k] of ENTDN)h+=r(l,DN[k]||MN.map(()=>0),"s");h+=r("Net cash, Downside",DN.net,"T");}
   return h+`</tbody></table></div>`;}
 function vEn(){const x=entData(S.n);const nm="FY27 "+snm(S.n);const sl=i=>"";
@@ -314,14 +321,20 @@ function vEn(){const x=entData(S.n);const nm="FY27 "+snm(S.n);const sl=i=>"";
   h+=`<div class="blk"><h3>P&amp;L by entity</h3><div class="tw"><table><thead><tr><th>${sym()}k</th>${ENT.map(e=>`<th>${esc(e[1])}</th>`).join("")}<th>Opex outside the entities</th><th>Amazon brands</th></tr></thead><tbody>`;
   for(const [k,l,cl] of ROWS){h+=`<tr class="${cl}"><td>${l}</td>${x.P.map(p=>{const v=val(p,k);return`<td>${k.endsWith("%")?fp(v):fk(v)}</td>`;}).join("")}<td>-</td><td>${k.endsWith("%")?fp(val(x.tot,k)):fk(val(x.tot,k))}</td></tr>`;}
   h+=`<tr class="sp"><td colspan="6"></td></tr>`;
-  if(x.E){OPX.ln.forEach(([l],j)=>{h+=`<tr class="s"><td>${l}</td><td>-</td><td>-</td><td>-</td><td>${fk(x.E.ln[j][1])}</td><td>${fk(x.E.ln[j][1])}</td></tr>`;});
-  h+=`<tr class="t"><td>Total opex</td><td>-</td><td>-</td><td>-</td><td>${fk(x.E.op)}</td><td>${fk(x.E.op)}</td></tr>`;
-  h+=`<tr class="T"><td>EBITDA</td>${x.P.map(p=>`<td>${fk(p.pc3)}</td>`).join("")}<td>${fk(x.E.op)}</td><td>${fk(x.E.g)}</td></tr>`;}
+  {const S3=a=>a.reduce((s,v)=>s+v,0);const rw=(l,a,o,cl)=>`<tr class="${cl||""}"><td>${l}</td>${a.map(v=>`<td>${fk(v)}</td>`).join("")}<td>${o===null?"-":fk(o)}</td><td>${fk(S3(a)+(o||0))}</td></tr>`;
+   const tn=x.TT.map(p=>p.nr),tp=x.TT.map(p=>p.pc3),pc=x.P.map((p,i)=>p.pc3+tp[i]);
+   h+=`<tr class="sp"><td colspan="6"></td></tr>`+rw("Tutti Bambini in the entity, net revenue",tn,null,"s")+rw("Tutti Bambini in the entity, PC3",tp,null,"s")+rw("PC3 incl. Tutti Bambini",pc,null,"t");
+   let ent=pc;
+   if(x.N){const lg=x.N.map(d=>d.log||0),op=x.N.map(d=>d.opex||0);ent=pc.map((v,i)=>v+lg[i]+op[i]);h+=rw("Logistics and 3PL paid in the entity (Downside)",lg,null,"s")+rw("Opex paid in the entity (Downside)",op,null,"s")+rw("EBITDA in the entity",ent,null,"t");}
+   if(x.E){OPX.ln.forEach(([l],j)=>{h+=`<tr class="s"><td>${l}</td><td>-</td><td>-</td><td>-</td><td>${fk(x.E.ln[j][1])}</td><td>${fk(x.E.ln[j][1])}</td></tr>`;});
+     h+=`<tr class="t"><td>Total opex (Beau)</td><td>-</td><td>-</td><td>-</td><td>${fk(x.E.op)}</td><td>${fk(x.E.op)}</td></tr>`;
+     h+=rw("EBITDA",ent,x.E.op,"T");
+     h+=`<tr class="p"><td>Memo: EBITDA of this case in the cash flow (Downside)</td>${ENT.map(e=>`<td>${fk(((D.ENT.eb||{})[e[0]]||{}).ebc*x.f)}</td>`).join("")}<td>-</td><td>${fk(ENT.reduce((s,e)=>s+(((D.ENT.eb||{})[e[0]]||{}).ebc||0),0)*x.f)}</td></tr>`;}}
   h+=`</tbody></table></div></div>`;
   const T=a=>a.reduce((s,v)=>s+v,0);
   const cell=(v,c="")=>`<td class="${c}">${v===null?"-":fk(v)}</td>`;
   if(!x.N){const T2=a=>a.reduce((s,v)=>s+v,0);h+=`<div class="blk"><h3>Cash flow by entity</h3><div class="tw"><table><thead><tr><th>${sym()}k</th>${ENT.map(e=>`<th>${e[0]}</th>`).join("")}<th>Total</th></tr></thead><tbody>`;
-    for(const [l,fm,cl] of [["PC3",m=>m.pc3,"s"],["Stock released",m=>m.dinv,"s"],["Receivables released",m=>m.dar,"s"],["Supplier prepayments released",m=>m.dpre,"s"],["Stock sold at NetSuite cost below budget COGS",m=>m.val,"s"],["Receipts",m=>m.rec,""],["Marketing, fulfilment and commissions",m=>m.mkt,""],["Purchases (POs, freight and duty)",m=>m.po,""],["Trading cash",m=>m.cash,"T"]]){const a=x.M.map(fm);h+=`<tr class="${cl}"><td>${l}</td>${[...a,T2(a)].map(v=>`<td>${fk(v)}</td>`).join("")}</tr>`;}
+    for(const [l,fm,cl] of [["PC3",m=>m.pc3,"s"],["Stock released",m=>m.dinv,"s"],["Receivables released",m=>m.dar,"s"],["Supplier prepayments released",m=>m.dpre,"s"],["Stock sold at NetSuite cost below budget COGS",m=>m.val,"s"],["Receipts",m=>m.rec,""],["Marketing, fulfilment and commissions",m=>m.mkt,""],["Purchases (POs, freight and duty)",m=>m.po,""],["Tutti Bambini in the entity (PC3, no working capital)",(m,i)=>x.TT[i].pc3,"s"],["Trading cash",(m,i)=>m.cash+x.TT[i].pc3,"T"]]){const a=x.M.map(fm);h+=`<tr class="${cl}"><td>${l}</td>${[...a,T2(a)].map(v=>`<td>${fk(v)}</td>`).join("")}</tr>`;}
     h+=`</tbody></table></div></div>`;$("main").innerHTML=h;draws=[];enBind();return;}
   h+=`<div class="blk"><h3>Cash flow by entity vs Downside</h3><div class="tw"><table><thead><tr class="grp"><th></th>${ENT.map(e=>`<th colspan="3">${e[0]}</th>`).join("")}<th colspan="3">Total</th></tr><tr><th>${sym()}k</th>${[...ENT,0].map(()=>`<th>Model</th><th>Downside</th><th>Diff</th>`).join("")}</tr></thead><tbody>`;
   const tri=(fm,fd,cl,dash)=>{const a=x.M.map(fm),b=x.N.map(fd);const A=[...a,T(a)],B=[...b,T(b)];return`<tr class="${cl||""}"><td>${"{L}"}</td>${A.map((v,i)=>cell(dash?null:v,"")+cell(B[i])+cell(dash?B[i]:B[i]-v,"sel")).join("")}</tr>`;};
@@ -329,10 +342,12 @@ function vEn(){const x=entData(S.n);const nm="FY27 "+snm(S.n);const sl=i=>"";
   for(const [l,fm] of rows){const a=x.M.map(fm);h+=`<tr class="s"><td>${l}</td>${[...a,T(a)].map(v=>cell(v)+cell(null)+cell(null,"sel")).join("")}</tr>`;}
   h+=`<tr class="sp"><td colspan="13"></td></tr>`;
   for(const [l,fm,fd] of ENTCF)h+=tri(fm,fd).replace("{L}",l);
-  h+=tri(m=>m.cash,d=>(d.cobros||0)+(d.mkt||0)+(d.pos||0),"t").replace("{L}","Trading cash");
+  {const tp=x.TT.map(p=>p.pc3);const a=[...tp,T(tp)];h+=`<tr class="s"><td>Tutti Bambini in the entity (PC3, no working capital)</td>${a.map(v=>cell(v)+cell(null)+cell(null,"sel")).join("")}</tr>`;
+   x.M.forEach((m,i)=>m.cashT=m.cash+tp[i]);}
+  h+=tri(m=>m.cashT,d=>(d.cobros||0)+(d.mkt||0)+(d.pos||0),"t").replace("{L}","Trading cash");
   h+=`<tr class="sp"><td colspan="13"></td></tr>`;
   for(const [l,k] of ENTDN)h+=tri(m=>0,d=>d[k]||0,"s",true).replace("{L}",l);
-  h+=tri(m=>m.cash,d=>Object.entries(d).reduce((s,[k,v])=>k==="mo"?s:s+v,0),"T").replace("{L}","Net cash 2027");
+  h+=tri(m=>m.cashT,d=>Object.entries(d).reduce((s,[k,v])=>k==="mo"?s:s+v,0),"T").replace("{L}","Net cash 2027");
   h+=`</tbody></table></div></div>`;
   $("main").innerHTML=h;draws=[];enBind();}
 function enBind(){const a=$("em"),b=$("ee");if(a)a.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.em=+v.dataset.v;render();});if(b)b.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.ee=v.dataset.v;render();});}
@@ -485,17 +500,20 @@ async function excel(){
     {const we=sheet("Entities",C.g2);const x=entData(S.n,S.cu);title(we,"Entities: P&L and cash flow by entity vs Downside",`${cur} thousands, FY27 ${snm(S.n)}, ${S.rg?RGN[S.rg]+" (Downside and opex only for all regions)":"all regions"}. ONC = Baby Uma + Trunki, KGP = Buzz, BOB = Boba. Downside = Heroes cash flow, week of 14-Dec-26, Nexxus off, 2027.`);let rr=4;
       hdr(we,rr,[cur+" k",...ENT.map(e=>e[1]),"Opex outside the entities","Amazon brands"]);rr++;
       for(const [k,l,cl] of ROWS){const row=we.getRow(rr);setv(row,[l,...x.P.map(p=>val(p,k)),null,val(x.tot,k)]);style(row,cl,[k.endsWith("%")?PCT:NUM]);rr++;}
+      {const tp=x.TT.map(p=>p.pc3);const S3=a=>a.reduce((s,v)=>s+v,0);for(const [l,a,cl] of [["Tutti Bambini in the entity, net revenue",x.TT.map(p=>p.nr),""],["Tutti Bambini in the entity, PC3",tp,""],["PC3 incl. Tutti Bambini",x.P.map((p,i)=>p.pc3+tp[i]),"t"]]){const row=we.getRow(rr);setv(row,[l,...a,null,S3(a)]);style(row,cl,[NUM]);rr++;}
+        if(x.N){const lg=x.N.map(d=>d.log||0),op=x.N.map(d=>d.opex||0);for(const [l,a,cl] of [["Logistics and 3PL paid in the entity (Downside)",lg,""],["Opex paid in the entity (Downside)",op,""],["EBITDA in the entity",x.P.map((p,i)=>p.pc3+tp[i]+lg[i]+op[i]),"t"]]){const row=we.getRow(rr);setv(row,[l,...a,null,S3(a)]);style(row,cl,[NUM]);rr++;}}}
       if(x.E){OPX.ln.forEach(([l],j)=>{const row=we.getRow(rr);setv(row,[l,null,null,null,x.E.ln[j][1],x.E.ln[j][1]]);style(row,"",[NUM]);rr++;});
-      {const row=we.getRow(rr);setv(row,["EBITDA",...x.P.map(p=>p.pc3),x.E.op,x.E.g]);style(row,"T",[NUM]);}}rr+=2;
+      {const tp=x.TT.map(p=>p.pc3);const en=x.P.map((p,i)=>p.pc3+tp[i]+(x.N?(x.N[i].log||0)+(x.N[i].opex||0):0));const row=we.getRow(rr);setv(row,["EBITDA",...en,x.E.op,en.reduce((s,v)=>s+v,0)+x.E.op]);style(row,"T",[NUM]);}}rr+=2;
       const T=a=>a.reduce((s,v)=>s+v,0);
       hdr(we,rr,[cur+" k",...[...ENT.map(e=>e[0]),"Total"].flatMap(e=>[e+" model",e+" Downside",e+" diff"])]);rr++;
       const put=(l,a,b,cl)=>{const A=a?[...a,T(a)]:null,B=b?[...b,T(b)]:null;const vals=[];for(let i=0;i<4;i++){vals.push(A?A[i]:null,B?B[i]:null,A&&B?B[i]-A[i]:(B&&!A?B[i]:null));}const row=we.getRow(rr);setv(row,[l,...vals]);style(row,cl||"",[NUM]);rr++;};
       for(const [l,fm] of [["PC3",m=>m.pc3],["Stock released",m=>m.dinv],["Receivables released",m=>m.dar],["Supplier prepayments released",m=>m.dpre],["Stock sold at NetSuite cost below budget COGS",m=>m.val]])put(l,x.M.map(fm),null);
       const XN=x.N||ENT.map(()=>({}));const g_=fn=>x.N?x.N.map(fn):null;
       for(const [l,fm,fd] of ENTCF)put(l,x.M.map(fm),g_(fd));
-      put("Trading cash",x.M.map(m=>m.cash),g_(d=>(d.cobros||0)+(d.mkt||0)+(d.pos||0)),"t");
+      put("Tutti Bambini in the entity (PC3, no working capital)",x.TT.map(p=>p.pc3),null);
+      put("Trading cash",x.M.map((m,i)=>m.cash+x.TT[i].pc3),g_(d=>(d.cobros||0)+(d.mkt||0)+(d.pos||0)),"t");
       if(x.N){for(const [l,k] of ENTDN)put(l,null,x.N.map(d=>d[k]||0));
-      put("Net cash 2027",x.M.map(m=>m.cash),x.N.map(d=>Object.entries(d).reduce((s,[k,v])=>k==="mo"?s:s+v,0)),"T");}
+      put("Net cash 2027",x.M.map((m,i)=>m.cash+x.TT[i].pc3),x.N.map(d=>Object.entries(d).reduce((s,[k,v])=>k==="mo"?s:s+v,0)),"T");}
       we.getColumn(1).width=44;for(let i=2;i<=13;i++)we.getColumn(i).width=14;}
     {const wm=sheet("Entities monthly",C.g2);title(wm,"Entities by month",`${cur} thousands, FY27 ${snm(S.n)}, ${S.rg?RGN[S.rg]:"all regions"}. Weeks of the cash flow allocated to the month of their Thursday.`);let rr=4;const sm=a=>a.reduce((s,v)=>s+v,0);
       for(const ee of ["ALL",...ENT.map(e=>e[0])]){const {A,DN}=entMonth(S.n,S.cu,ee);const P=A.p.map(v=>pl(v));const PT=pl(A.p.reduce((t,v)=>add(t,v),z()));
@@ -503,8 +521,9 @@ async function excel(){
         for(const [k,l,cl] of ROWS){const row=wm.getRow(rr);setv(row,[l,...P.map(p=>val(p,k)),val(PT,k)]);style(row,cl,[k.endsWith("%")?PCT:NUM]);rr++;}
         const W=(l,a,cl)=>{const row=wm.getRow(rr);setv(row,[l,...a,sm(a)]);style(row,cl||"",[NUM]);rr++;};
         W("Stock released",A.dinv);W("Receivables released",A.dar);W("Supplier prepayments released",A.dpre);W("Timing and stock valuation",A.val);
-        W("Receipts",A.rec);W("Marketing, fulfilment and commissions",A.mkt);W("Purchases (POs, freight and duty)",A.po);W("Trading cash, model",A.cash,"t");
-        if(DN){W("Trading cash, Downside",DN.trade,"t");W("Difference",MN.map((_,m)=>DN.trade[m]-A.cash[m]));for(const [l,k] of ENTDN)W(l,DN[k]||MN.map(()=>0));W("Net cash, Downside",DN.net,"T");}
+        const tp=A.tut.map(v=>pl(v).pc3);W("Tutti Bambini in the entity, net revenue",A.tut.map(v=>v[1]));W("Tutti Bambini in the entity, PC3",tp);
+        W("Receipts",A.rec);W("Marketing, fulfilment and commissions",A.mkt);W("Purchases (POs, freight and duty)",A.po);W("Tutti Bambini in the entity (PC3, no working capital)",tp);const cT=MN.map((_,m)=>A.cash[m]+tp[m]);W("Trading cash, model",cT,"t");
+        if(DN){W("Trading cash, Downside",DN.trade,"t");W("Difference",MN.map((_,m)=>DN.trade[m]-cT[m]));for(const [l,k] of ENTDN)W(l,DN[k]||MN.map(()=>0));W("Net cash, Downside",DN.net,"T");}
         rr++;}
       wm.getColumn(1).width=40;for(let i=2;i<=14;i++)wm.getColumn(i).width=11;}
     {const w8=sheet("FY28 vs FY27",C.g2);title(w8,"FY28 vs FY27 by scenario",`${cur} thousands. FY28 demand flat on FY27, tail not restocked, Amazon fees +5% again.`);let rr=4;
