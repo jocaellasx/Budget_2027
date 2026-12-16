@@ -8,7 +8,7 @@ Código de los artefactos del budget FY2027 (TTBG Brands + Group). Cada carpeta 
 | Tutti Bambini FY2027 | `artifacts/tb` | 1797241182-aee9 | k GBP |
 | iL Tutto FY2027 | `artifacts/ilt` | 1797241183-f76b | GBP / AUD |
 | Management accounts mensuales (NetSuite, informe 1195) | `artifacts/management-accounts` | 1797326406-d698 | GBP / USD |
-| Amazon Lite FY27 scenarios (top 20/50/100 SKUs, hasta PC3) | `artifacts/amazon-brands-scenarios` | 1797426155-29ed | USD / GBP |
+| Amazon Lite FY27 scenarios (top 20/50/100 SKUs, hasta PC3) | `artifacts/amazon-brands-scenarios` | 1797426490-2f1d | USD / GBP |
 
 Para ver uno en local con sus imágenes y datos (`smo_data.json`): `cd artifacts/smo && python3 -m http.server`.
 
@@ -21,7 +21,7 @@ Los scripts con los que se generaron los datos y las páginas, tal como estaban 
 - `build/smo`: solo el forecast 2027 (`fc.py`, `page.js`). Los scripts originales del budget SMO no se conservaron; la página publicada y `smo_data.json` están completos en `artifacts/smo`.
 - `build/actuals-vs-rf`: pestaña "Actuals vs RF" de TB, iL Tutto y SMO (`build_avr.py` -> `avr.json`, `integrate.py` la inserta en cada `index.html`).
 - `build/management-accounts`: `v4-dashboard` (versión publicada), `netsuite` y `src` (extracción NetSuite).
-- `build/amazon-brands-scenarios`: datos, `head.html` + `app.js` y parches sucesivos (`patch*.py`). Orden de ejecución: `alloc2.py`, `allocR.py`, `feeup.py`, `mk28.py`, `patchR.py`, `ledger28r.py`, otra vez `ledger28r.py` con `LK=0` y `OUT=data/ledger_nolist.json`, `weekly_cf.py 20`, `ent.py` y `mk.py` (genera `web/index.html`). En `out/` está el fichero semanal Top 20 SKUs para el cashflow. Los scripts usan rutas `/tmp/w/...` (data/, ns/, web/). En `data/` van los intermedios (`cons.pkl` del Consolidated 70, `.pkl` de Granular Output por marca, `alloc*.pkl`, ledgers); los Excel de entrada no.
+- `build/amazon-brands-scenarios`: datos, `head.html` + `app.js` y parches sucesivos (`patch*.py`). Orden de ejecución: `alloc2.py`, `allocR.py`, `feeup.py`, `mk28.py`, `patchR.py`, `ledger28r.py`, otra vez `ledger28r.py` con `LK=0` y `OUT=data/ledger_nolist.json`, `weekly_cf.py 20`, `ent.py`, `inv_prep.py`, `inv_build.py`, `f26act.py` y `mk.py` (genera `web/index.html`). En `out/` está el fichero semanal Top 20 SKUs para el cashflow. Los scripts usan rutas `/tmp/w/...` (data/, ns/, web/). En `data/` van los intermedios (`cons.pkl` del Consolidated 70, `.pkl` de Granular Output por marca, `alloc*.pkl`, ledgers); los Excel de entrada no.
 
 Los ficheros de entrada (Excel del budget, CSV y exportaciones de NetSuite) no están en el repositorio; los scripts apuntan a rutas de la carpeta del proyecto y de `/tmp`, así que para volver a ejecutarlos hay que ajustar esas rutas.
 

@@ -19,6 +19,7 @@ for _n,_bb in _L28['sc'].items():
         DD['L28'][_n][_b]['p28']=_A['p28']
 DD['ENT']=json.load(open('/tmp/w/data/ent.json'))
 DD['INV']=json.load(open('/tmp/w/data/inv.json'))
+DD['f26']=json.load(open('/tmp/w/data/f26act.json'))['f26']
 d=json.dumps(DD,separators=(',',':')).replace('<','\\u003c')
 h=open('/tmp/w/web/head.html').read();a=open('/tmp/w/web/app.js').read()
 html=h+'<script>const D='+d+';</script>\n<script>\n'+a+'\n</script>\n</body>\n</html>\n'

@@ -33,8 +33,9 @@ const BEST=0.9/0.8;function aggBest(bs,cu){const a=agg27(bs,0,cu);const t=z();ad
 function aggO(bs,cu){const f=cu===undefined?k27():(cu==="usd"?1:1/FX);const t=z();for(const b of bs)add(t,D.orig[b],f);return{t};}
 function agg26(bs,cu){
   cu=cu||S.cu;const t=z(),m=MN.map(()=>[0,0]),ch=[0,0,0];
-  for(const b of bs){const o=D.f26[cu][b];o.m.forEach((x,i)=>{add(t,[0,...x]);m[i][0]+=x[0];m[i][1]+=x.reduce((a,c)=>a+c,0);});o.ch.forEach((x,i)=>ch[i]+=x);}
-  return{t,m,ch};
+  const op=OPX.ln.map(()=>0),om=MN.map(()=>OPX.ln.map(()=>0));
+  for(const b of bs){const o=D.f26[cu][b];o.m.forEach((x,i)=>{add(t,[0,...x]);m[i][0]+=x[0];m[i][1]+=x.reduce((a,c)=>a+c,0);});o.ch.forEach((x,i)=>ch[i]+=x);(o.o||[]).forEach((x,i)=>x.forEach((v,j)=>{op[j]+=v;om[i][j]+=v;}));}
+  return{t,m,ch,op,om};
 }
 function agg27(bs,N,cu){
   if(!N)return agg27b(bs,N,cu);
@@ -53,6 +54,7 @@ function splitN(bs,N,cu){
 }
 const NOTES=[
  ["Inventory","Physical stock at 30-Nov-26 by business segment (item brand, not legal entity): NetSuite MT - Stock Ledger at 30-Nov-26, ending quantity and value by item and location. Aging by FIFO against PO receipts and builds. Stock at risk = stock above 12 months of FY27 worst case demand plus stock with no FY27 demand. Balances from the 30-Nov-26 balance sheet in the US Reporting Book (same basis as the stock ledger), which ties to 120201 by entity after the provision journals. In transit and deposits: KGP = Buzz, BOB = Boba, ONC split by open POs; internal transit, pending Amazon and provision split by the entity's stock by segment; balances of other segments left out."],
+ ["FY26 Actuals","Jan-Nov actuals, Dec reforecast (CIM 4+8). Jan-Sep from the Heroes portfolio dashboard (equal to NetSuite); Oct-Nov from the NetSuite P&L by brand (GBP; USD at 1.3316 Oct, 1.35 Nov). Opex excludes group costs: brand opex including central salaries, overheads and office leases charged to the brand."],
  ["All scenarios","FY27 Budget from Consolidated (70), split to SKU by Granular Output units; unit economics per unit as budget. Opening stock = NetSuite on hand 15-Dec less 16-31 Dec sales. Open NetSuite POs (raised from Jun-26, due from 15-Dec-26) arrive in Q1 by due date, paid in full 1 month before arrival (no supplier prepayments on them in NetSuite); overdue open POs (due before 15-Dec) ignored. Opening supplier prepayments = 0 (NetSuite). New POs from April to keep 4 months of cover. Payments: 30% deposit 3 months before arrival, 70% 1 month before, freight & duty on arrival. DSO Amazon 14, DTC 3, B2B 50 days."],
  ["Revenue cut","All FY27 scenarios start from FY26 net revenue x 2026 trend (NetSuite May-Oct yoy) less 20% for the reduced team: vs budget Boba -26%, Baby Uma -22%, Buzz -36%; Trunki budget -20% (team only, business model changed). Units and all variable costs to PC3 move with revenue."],
  ["Opex","Amazon brands view, all regions and EU & UK. FY27 opex from Beau (USD): 3PL & Warehouse 716k at 43.1m net revenue, scaled with revenue; all other opex fixed, same in every scenario. EU & UK: salaries = org structure v2 + General Manager, insurance and other non-allocated COGS halved, rest unchanged. Below the line items (corporate support, severance, incentives) excluded."],
@@ -68,7 +70,7 @@ const NOTES=[
  ["Listing impact","Top N only. Where a product family (variation) mixes top and tail SKUs, each month the top SKUs lose 50% of the share of family demand lost because tail SKUs are out of stock (lower conversion and ranking of the shared listing). Flows through sales, stock, purchases and cash."],
 ];
 // Opex Amazon brands FY27 (Beau, 15-dec, USD at NR 43,127,950). 3PL & Warehouse scales with net revenue; rest fixed.
-const OPX={nr0:43127950,ln:[["3PL & Warehouse",-716055,1],["Salaries",-825000],["Professional & Consultancy",-50000],["Audit & Tax Compliance",-25000],["Other Non-allocated COGS",-60000],["Systems & Software",-138400],["Office",0],["Insurance",-100000],["New Product Development",0],["Travel & Entertainment",-6000],["Other Marketing",0],["Bank Charges",-27519],["Other Cost",0]],btl:[["Corporate Support",-60000]]};
+const OPX={nr0:43127950,ln:[["3PL & Warehouse",-716055,1],["Salaries",-825000],["Professional & Consultancy",-50000],["Audit & Tax Compliance",-25000],["Other Non-allocated COGS",-60000],["Systems & Software",-138400],["Office",0],["Insurance",-100000],["New Product Development",0],["Travel & Entertainment",-6000],["Other Marketing",0],["Bank Charges",-27519],["Other Cost",0],["Central Overheads",0]],btl:[["Corporate Support",-60000]]};
 // Org structure Amazon brands (Joanna, 15-dec, USD per year). L3 = IC3 lead, L2 = IC2, VA = virtual assistant.
 const ORG=[["Commercial",[["Commercial IC3",90000,3],["Commercial IC3",90000,3],["Brand Manager VA",19000,1],["PPC Manager VA",19000,1],["PPC Manager VA",19000,1],["Brand Manager VA",19000,1]]],
  ["Supply Chain",[["Supply Chain IC3",90000,3],["Supply Chain VA",19000,1],["Inventory & Replenishment VA",19000,1],["Freight VA",19000,1]]],
@@ -90,6 +92,7 @@ function orgBlk(ORG,ttl,OPX){ttl=ttl||"Org structure";OPX=OPX||OX();const ORGT=O
   const nR=ORG.reduce((a,c)=>a+c[1].length,0),sal=-OPX.ln.find(x=>x[0]==="Salaries")[1];
   h+=`</div><div class="tw" style="margin-top:12px"><table><tbody><tr><td>Org structure, ${nR} roles</td><td>${fk(ORGT*f)}</td></tr><tr><td>General Manager</td><td>${fk(GM*f)}</td></tr><tr class="t"><td>Salaries in opex</td><td>${fk(sal*f)}</td></tr></tbody></table></div></div>`;
   return h;}
+function e26(a,p){const ln=OPX.ln.map(([l],j)=>[l,a.op[j]]);const op=ln.reduce((s,x)=>s+x[1],0);return{ln,op,g:p.pc3+op};}
 function ebitda(p,cu){const f=(cu||S.cu)==="usd"?1:1/FX;const nrU=p.nr/f;
   const ln=OX().ln.map(([l,v,sc])=>[l,(sc?v*nrU/OX().nr0:v)*f]);const op=ln.reduce((a,x)=>a+x[1],0);const g=p.pc3+op;
   const btl=OX().btl.map(([l,v])=>[l,v*f]);const bt=btl.reduce((a,x)=>a+x[1],0);return{ln,op,g,btl,bt,n:g+bt};}
@@ -132,8 +135,8 @@ function plTable(cols,hl){
 
 function vSc(){
   const b=biz(),bs=b[2];const a26=agg26(bs);const sc=SC.map(s=>agg27(bs,s[0]));const bud=pl(sc[0].t);
-  const cols=[{n:"FY26 Actuals",p:pl(a26.t)},{n:"FY27 "+SC[0][1],p:pl(sc[0].t),a:sc[0]},{n:"FY27 Budget best case",p:pl(aggBest(bs).t),bc:1},...sc.slice(1).map((a,i)=>({n:"FY27 "+SC[i+1][1],p:pl(a.t),a})),{n:"FY27 Original budget",p:pl(aggO(bs).t)}];
-  const hl=(i=>i>0?i+2:1)(SC.findIndex(s=>s[0]===S.n));
+  const cols=[{n:"FY26 Actuals",p:pl(a26.t)},{n:"FY27 Budget best case",p:pl(aggBest(bs).t),bc:1},{n:"FY27 "+SC[0][1],p:pl(sc[0].t),a:sc[0]},...sc.slice(1).map((a,i)=>({n:"FY27 "+SC[i+1][1],p:pl(a.t),a})),{n:"FY27 Original budget",p:pl(aggO(bs).t)}];
+  const hl=SC.findIndex(s=>s[0]===S.n)+2;
   let h=`<h2>FY27 scenarios</h2><p class="per">${esc(b[1])}, ${sym()}k, top SKUs by FY27 net revenue within each brand; Top N also sells through existing stock of other SKUs</p>`;
   h+=`<div class="grid3"><div><h3>Net revenue and PC3</h3>${lg([{n:"Net revenue",c:C.g},{n:"PC3",c:C.gold}])}<svg class="chart" id="c1"></svg></div><div><h3>Retained vs budget</h3>`;
   h+=`<div class="tw"><table><thead><tr><th></th>${SC.slice(1).map(s=>`<th>${s[1]}</th>`).join("")}</tr></thead><tbody>`;
@@ -142,17 +145,17 @@ function vSc(){
   h+=`<tr><td>Units</td>${ret("u")}</tr><tr><td>Net revenue</td>${ret("nr")}</tr><tr><td>PC1</td>${ret("pc1")}</tr><tr class="T"><td>PC3</td>${ret("pc3")}</tr>`;
   h+=`<tr class="s"><td>PC3 lost vs budget</td>${SC.slice(1).map((s,i)=>`<td>${fk(pl(sc[i+1].t).pc3-bud.pc3)}</td>`).join("")}</tr></tbody></table></div></div></div>`;
   h+=`<div class="blk"><h3>P&amp;L to PC3</h3>${plTable(cols,hl)}`;
-  if(b[0]==="ALL"&&OK()){const E=cols.map((c,i)=>i&&c.n!=="FY27 Original budget"?ebitda(c.p):null);const cl=i=>(i===hl?"sel":"")+(cols[i].bc?" bc":"");
+  if(b[0]==="ALL"&&OK()){const E=cols.map((c,i)=>i===0?(S.rg?null:e26(a26,c.p)):c.n!=="FY27 Original budget"?ebitda(c.p):null);const cl=i=>(i===hl?"sel":"")+(cols[i].bc?" bc":"");
     const r_=(l,fn_,c_="")=>`<tr class="${c_}"><td>${l}</td>${cols.map((c,i)=>`<td class="${cl(i)}">${E[i]?fn_(E[i],c.p):"-"}</td>`).join("")}</tr>`;
     h+=`<tr class="sp"><td colspan="7"></td></tr>`;
     OX().ln.forEach(([l],j)=>{h+=r_(l,e=>fk(e.ln[j][1]),"s");});
     h+=r_("Total opex",e=>fk(e.op),"t")+r_("EBITDA",e=>fk(e.g),"T")+r_("EBITDA %",(e,p)=>fp(p.nr?e.g/p.nr:0),"p");}
-  h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="s"><td>Units</td><td>-</td>${[sc[0].t[0],aggBest(bs).t[0],...sc.slice(1).map(a=>a.t[0])].map((u,i)=>`<td class="${i+1===hl?"sel":""}${i===1?" bc":""}">${fn(u)}</td>`).join("")}<td>-</td></tr>`;
-  h+=`<tr class="s"><td>SKUs</td><td>-</td>${sc.map((a,i)=>`<td class="${i+1===hl?"sel":""}">${a.n}</td>`).join("")}</tr>`;
-  h+=`<tr class="s"><td>PC3, kept SKUs only</td><td>-</td>${SC.map((s_,i)=>`<td class="${i+1===hl?"sel":""}">${fk(pl(agg27b(bs,s_[0]).t).pc3)}</td>`).join("")}</tr>`;
-  {const W=SC.map(s=>wcRows(lagg(bs,s[0])).dwc);h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="b"><td>Change in working capital</td><td></td>${W.map((d,i)=>`<td class="${i+1===hl?"sel":""}"></td>`).join("")}</tr>`;
-    QN.forEach((q,j)=>{h+=`<tr class="s"><td>${q}</td><td>-</td>${W.map((d,i)=>`<td class="${i+1===hl?"sel":""}">${fk(d[j])}</td>`).join("")}</tr>`;});
-    h+=`<tr class="t"><td>FY27</td><td>-</td>${W.map((d,i)=>`<td class="${i+1===hl?"sel":""}">${fk(sum4(d))}</td>`).join("")}</tr>`;}
+  h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="s"><td>Units</td><td>-</td>${[aggBest(bs).t[0],sc[0].t[0],...sc.slice(1).map(a=>a.t[0])].map((u,i)=>`<td class="${i+1===hl?"sel":""}${i===0?" bc":""}">${fn(u)}</td>`).join("")}<td>-</td></tr>`;
+  h+=`<tr class="s"><td>SKUs</td><td>-</td><td class="bc">-</td>${sc.map((a,i)=>`<td class="${i+2===hl?"sel":""}">${a.n}</td>`).join("")}<td>-</td></tr>`;
+  h+=`<tr class="s"><td>PC3, kept SKUs only</td><td>-</td><td class="bc">-</td>${SC.map((s_,i)=>`<td class="${i+2===hl?"sel":""}">${fk(pl(agg27b(bs,s_[0]).t).pc3)}</td>`).join("")}<td>-</td></tr>`;
+  {const W=SC.map(s=>wcRows(lagg(bs,s[0])).dwc);h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="b"><td>Change in working capital</td><td></td><td class="bc"></td>${W.map((d,i)=>`<td class="${i+2===hl?"sel":""}"></td>`).join("")}<td></td></tr>`;
+    QN.forEach((q,j)=>{h+=`<tr class="s"><td>${q}</td><td>-</td><td class="bc">-</td>${W.map((d,i)=>`<td class="${i+2===hl?"sel":""}">${fk(d[j])}</td>`).join("")}<td>-</td></tr>`;});
+    h+=`<tr class="t"><td>FY27</td><td>-</td><td class="bc">-</td>${W.map((d,i)=>`<td class="${i+2===hl?"sel":""}">${fk(sum4(d))}</td>`).join("")}<td>-</td></tr>`;}
   h+=`</tbody></table></div></div>`;
   {const SP=SC.slice(1).map(s_=>{const x=splitN(bs,s_[0]);const tot=add(add(z(),x.k),x.t);return{s:s_,h:[pl(x.k),pl(x.k0)],c:[[pl(x.k),x.nk],[pl(x.t),x.nt],[pl(tot),x.nk+x.nt]]};});
     h+=`<div class="blk"><h3>Top SKUs and tail with stock</h3><div class="tw"><table><thead><tr class="grp"><th></th>${SP.map(o=>`<th colspan="3">${o.s[1]}</th>`).join("")}</tr><tr><th>${sym()}k</th>${SP.map(o=>`<th>${o.s[1]}</th><th>Tail</th><th>Total</th>`).join("")}</tr></thead><tbody>`;
@@ -494,20 +497,20 @@ async function excel(){
     /* Explorer */
     const ex=sheet("Explorer",C.g);
     /* Scenarios */
-    const ws=sheet("Scenarios",C.g);title(ws,"FY27 scenarios to PC3",`${cur} thousands. FY26 = actuals Jan-Oct + forecast Nov-Dec. Top N = SKUs ranked by FY27 net revenue within each brand; Top N P&L includes sell-through of existing stock of other SKUs (Stock ledger).`);
+    const ws=sheet("Scenarios",C.g);title(ws,"FY27 scenarios to PC3",`${cur} thousands. FY26 = actuals Jan-Nov (NetSuite) + reforecast Dec (CIM 4+8); FY26 opex excludes group costs. Top N = SKUs ranked by FY27 net revenue within each brand; Top N P&L includes sell-through of existing stock of other SKUs (Stock ledger).`);
     let r=4;
     for(const b of BZ.map(x=>[x[0],x[1]+rl(),RB(x[2])])){
-      const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),pl(sc[0].t),pl(aggBest(b[2]).t),...sc.slice(1).map(a=>pl(a.t)),pl(aggO(b[2]).t)];const r0=r;
+      const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),pl(aggBest(b[2]).t),pl(sc[0].t),...sc.slice(1).map(a=>pl(a.t)),pl(aggO(b[2]).t)];const r0=r;
       ws.getCell(r,1).value=b[1];ws.getCell(r,1).font={name:"Georgia",size:12};r++;
-      hdr(ws,r,[cur+" k","FY26 Actuals","FY27 "+SC[0][1],"FY27 Budget best case",...SC.slice(1).map(s=>"FY27 "+s[1]),"FY27 Original budget"]);r++;
+      hdr(ws,r,[cur+" k","FY26 Actuals","FY27 Budget best case","FY27 "+SC[0][1],...SC.slice(1).map(s=>"FY27 "+s[1]),"FY27 Original budget"]);r++;
       for(const [k,l,cl] of ROWS){const row=ws.getRow(r);setv(row,[l,...cols.map(p=>val(p,k))]);style(row,cl,[k.endsWith("%")?PCT:NUM]);r++;}
-      if(b[0]==="ALL"&&OK()){const E=cols.map((p,i)=>i===cols.length-1?{ln:OX().ln.map(()=>[0,null]),op:null,g:null}:ebitda(p,S.cu));const W_=(l,vals,cl,fm)=>{const rw=ws.getRow(r);setv(rw,[l,null,...vals.slice(1)]);style(rw,cl,[fm||NUM]);r++;};
+      if(b[0]==="ALL"&&OK()){const E=cols.map((p,i)=>i===cols.length-1||(i===0&&S.rg)?{ln:OX().ln.map(()=>[0,null]),op:null,g:null}:i===0?e26(a26,p):ebitda(p,S.cu));const W_=(l,vals,cl,fm)=>{const rw=ws.getRow(r);setv(rw,[l,...vals]);style(rw,cl,[fm||NUM]);r++;};
         OX().ln.forEach(([l],j)=>W_(l,E.map(e=>e.ln[j][1]),""));W_("Total opex",E.map(e=>e.op),"t");W_("EBITDA",E.map(e=>e.g),"T");W_("EBITDA %",E.map((e,i)=>e.g!==null&&cols[i].nr?e.g/cols[i].nr:null),"p",PCT);}
-      let row=ws.getRow(r);setv(row,["Units",null,sc[0].t[0],aggBest(b[2]).t[0],...sc.slice(1).map(a=>a.t[0])]);style(row,"",[INT]);r++;for(let q=r0+2;q<r;q++){const c_=ws.getRow(q).getCell(4);c_.font={...(c_.font||{}),color:{argb:"FF2F5D8A"}};}
-      row=ws.getRow(r);setv(row,["SKUs",null,...sc.map(a=>a.n)]);style(row,"",[INT]);r++;
-      row=ws.getRow(r);setv(row,["PC3, kept SKUs only",null,...SC.map(s_=>pl(agg27b(b[2],s_[0]).t).pc3)]);style(row,"",[NUM]);r++;
-      {const W=SC.map(s=>wcRows(lagg(b[2],s[0])).dwc);QN.forEach((q,j)=>{const rw=ws.getRow(r);setv(rw,["Change in working capital "+q,null,...W.map(d=>d[j])]);style(rw,"",[NUM]);r++;});
-        const rw=ws.getRow(r);setv(rw,["Change in working capital FY27",null,...W.map(d=>sum4(d))]);style(rw,"t",[NUM]);r++;}
+      let row=ws.getRow(r);setv(row,["Units",null,aggBest(b[2]).t[0],sc[0].t[0],...sc.slice(1).map(a=>a.t[0])]);style(row,"",[INT]);r++;for(let q=r0+2;q<r;q++){const c_=ws.getRow(q).getCell(3);c_.font={...(c_.font||{}),color:{argb:"FF2F5D8A"}};}
+      row=ws.getRow(r);setv(row,["SKUs",null,null,...sc.map(a=>a.n)]);style(row,"",[INT]);r++;
+      row=ws.getRow(r);setv(row,["PC3, kept SKUs only",null,null,...SC.map(s_=>pl(agg27b(b[2],s_[0]).t).pc3)]);style(row,"",[NUM]);r++;
+      {const W=SC.map(s=>wcRows(lagg(b[2],s[0])).dwc);QN.forEach((q,j)=>{const rw=ws.getRow(r);setv(rw,["Change in working capital "+q,null,null,...W.map(d=>d[j])]);style(rw,"",[NUM]);r++;});
+        const rw=ws.getRow(r);setv(rw,["Change in working capital FY27",null,null,...W.map(d=>sum4(d))]);style(rw,"t",[NUM]);r++;}
       {const SPx=SC.slice(1).map(s_=>splitN(b[2],s_[0]));const SP=SPx.map(x=>[pl(x.k),pl(x.t),pl(add(add(z(),x.k),x.t))]);r++;
         ws.getCell(r,1).value=b[1]+", top SKUs and tail with stock";ws.getCell(r,1).font={name:"Georgia",size:11};r++;
         hdr(ws,r,[cur+" k",...SC.slice(1).flatMap(s_=>[s_[1],s_[1]+" tail",s_[1]+" total"])]);r++;
@@ -601,12 +604,15 @@ async function excel(){
         if(all){W("Opex",x=>[x.e7.op,x.e8.op]);W("EBITDA",x=>[x.e7.g,x.e8.g],"T");}
         W("Inventory at year end",x=>[x.L7.inv[11],x.x.inv[3]]);W("Change in working capital",x=>[sum4(wcRows(x.L7).dwc),sum4(x.x.dwc)],"t");rr++;}
       w8.getColumn(1).width=28;for(let i=2;i<=9;i++)w8.getColumn(i).width=14;}
-    const wf=sheet("FY26 monthly",C.mint);title(wf,"FY26 Actuals by month",`${cur}, full values. Jan-Oct actuals, Nov-Dec forecast. Source: Heroes portfolio dashboard Oct 2026.`);r=4;
+    const wf=sheet("FY26 monthly",C.mint);title(wf,"FY26 Actuals by month",`${cur}, full values. Jan-Nov actuals: Jan-Sep Heroes portfolio dashboard (= NetSuite), Oct-Nov NetSuite P&L by brand; Dec reforecast (CIM 4+8). Opex excludes group costs.`);r=4;
     const L6=["Net revenue","COGS","Commission","Fulfilment","FBA storage & other","Marketing"];
     for(const b of D.brands){wf.getCell(r,1).value=b[2];wf.getCell(r,1).font={name:"Georgia",size:12};r++;hdr(wf,r,[cur,...MN,"FY"]);r++;
       const m=D.f26[S.cu][b[0]].m;
       L6.forEach((l,j)=>{const row=wf.getRow(r);setv(row,[l,...m.map(x=>x[j]),m.reduce((a,x)=>a+x[j],0)]);style(row,"",[INT]);r++;});
-      const row=wf.getRow(r);setv(row,["PC3",...m.map(x=>x.reduce((a,c)=>a+c,0)),m.reduce((a,x)=>a+x.reduce((s,c)=>s+c,0),0)]);style(row,"T",[INT]);r+=2;}
+      const row=wf.getRow(r);setv(row,["PC3",...m.map(x=>x.reduce((a,c)=>a+c,0)),m.reduce((a,x)=>a+x.reduce((s,c)=>s+c,0),0)]);style(row,"T",[INT]);r++;
+      const om=D.f26[S.cu][b[0]].o||[];OPX.ln.forEach(([l],j)=>{const rw=wf.getRow(r);setv(rw,[l,...om.map(x=>x[j]),om.reduce((a,x)=>a+x[j],0)]);style(rw,"",[INT]);r++;});
+      const ot=om.map(x=>x.reduce((a,c)=>a+c,0));{const rw=wf.getRow(r);setv(rw,["Total opex",...ot,ot.reduce((a,c)=>a+c,0)]);style(rw,"t",[INT]);r++;}
+      const eb=m.map((x,i)=>x.reduce((a,c)=>a+c,0)+(ot[i]||0));{const rw=wf.getRow(r);setv(rw,["EBITDA excl. group costs",...eb,eb.reduce((a,c)=>a+c,0)]);style(rw,"T",[INT]);r+=2;}}
     wf.getColumn(1).width=22;for(let i=2;i<=14;i++)wf.getColumn(i).width=12;
     /* Working capital + Stock ledger */
     const ww=sheet("Working capital",C.g2);title(ww,"Stock-constrained P&L and working capital by quarter",`${cur} thousands; units in units. Opening stock NetSuite 15-Dec less Dec sales; open POs land in Q1; new POs from Q2 at 4 months cover (Budget: all SKUs, Top N: kept SKUs only).`);r=4;
