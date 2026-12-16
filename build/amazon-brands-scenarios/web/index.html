@@ -184,15 +184,14 @@ const ORG=[["Commercial",[["Commercial IC3",90000,3],["Commercial IC3",90000,3],
  ["Sourcing, Quality & Compliance",[["Sourcing, Quality & Compliance Manager IC3 (China)",75000,3],["Sourcing VA",19000,1]]],
  ["Finance",[["Finance Manager IC3",90000,3],["Finance VA",19000,1],["Finance VA",19000,1]]]];
 const GM=200000;const ORGT=ORG.reduce((a,c)=>a+c[1].reduce((b,r)=>b+r[1],0),0);
-const ORG2=[["Commercial",[["Commercial IC3",90000,3],["PPC Manager VA",19000,1],["Brand Manager VA",19000,1]]],
+const ORG2=[["Commercial",[["Commercial IC3",90000,3],["Commercial IC3",90000,3],["PPC Manager VA",19000,1],["Brand Manager VA",19000,1]]],
  ["Supply Chain",[["Supply Chain IC3",90000,3],["Supply Chain VA",19000,1],["Inventory & Replenishment VA",19000,1],["Freight VA",19000,1]]],
- ["Sourcing, Quality & Compliance",[["Sourcing, Quality & Compliance Manager IC3 (China)",75000,3]]],
  ["Finance",[["Finance Manager IC3",90000,3],["Finance VA",19000,1]]]];
 const ORG2T=ORG2.reduce((a,c)=>a+c[1].reduce((b,r)=>b+r[1],0),0);
 const OPXE={nr0:OPX.nr0,ln:OPX.ln.map(([l,v,sc])=>[l,l==="Salaries"?-(ORG2T+GM):(l==="Insurance"||l==="Other Non-allocated COGS")?v/2:v,sc]),btl:OPX.btl};
 const OK=()=>!S.rg||S.rg==="E";const OX=()=>S.rg==="E"?OPXE:OPX;
 function orgBlk(ORG,ttl,OPX){ttl=ttl||"Org structure";OPX=OPX||OX();const ORGT=ORG.reduce((a,c)=>a+c[1].reduce((b,r)=>b+r[1],0),0);const f=S.cu==="usd"?1:1/FX;const bg=["","#E4ECE1","#B9CDB3","#3F5A3C"],fg=["","#2A2D28","#2A2D28","#fff"];
-  let h=`<div class="blk"><h3>${ttl}</h3><div style="text-align:center;margin:4px 0 12px"><span style="display:inline-block;background:#6F7469;color:#fff;padding:10px 40px;border-radius:3px;font-weight:600">General Manager</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">`;
+  let h=`<div class="blk"><h3>${ttl}</h3><div style="text-align:center;margin:4px 0 12px"><span style="display:inline-block;background:#6F7469;color:#fff;padding:10px 40px;border-radius:3px;font-weight:600">General Manager</span></div><div style="display:grid;grid-template-columns:repeat(${ORG.length},1fr);gap:12px">`;
   for(const [fn_,rs] of ORG){const t=rs.reduce((a,r)=>a+r[1],0);h+=`<div>`;
     for(const [n,v,l] of rs)h+=`<div style="background:${bg[l]};color:${fg[l]};padding:9px 10px;margin-bottom:6px;border-radius:3px;display:flex;justify-content:space-between;gap:8px;${l===3?"font-weight:600":""}"><span>${esc(n)}</span><span>${fk(v*f)}</span></div>`;
     h+=`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding:6px 10px;font-weight:600"><span>${esc(fn_)}, ${rs.length} roles</span><span>${fk(t*f)}</span></div></div>`;}
