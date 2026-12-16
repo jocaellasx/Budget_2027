@@ -5,23 +5,17 @@ FX=1.342630597;SEG=['BOB','BUG','TRU','BUZ']
 PFX={'BOB':'BOB','BEC':'BOB','SLP':'BOB','CDB':'BOB','YME':'BOB','BOP':'BOB','ONC':'BUG','BBU':'BUG','NIM':'BUG','BUM':'BUG','CHE':'BUG','TRU':'TRU','TRP':'TRU','CDS':'Tail','FNI':'Tail','TUT':'TUT','SMO':'SMO','ILT':'ILT'}
 for p in 'EAP THF OLJ GDN JNW KGP DRK AMP PRC CLY IPP SPL LVW RES'.split(): PFX[p]='BUZ'
 seg=lambda i:M['seg'].get(i) or PFX.get(i[:3],'Other')
-cost={};q=collections.defaultdict(float)
-for r in R['stk']: q[(r['itemid'],r['loc'])]+=r['q'] or 0;cost[r['itemid']]=r['c'] or 0
-for r in R['dec']: q[(r['itemid'],r['loc'])]-=(r['rcp'] or 0)+(r['inv'] or 0)
-# net negatives within the item (transfers not visible)
-byi=collections.defaultdict(dict)
-for (i,l),v in q.items(): byi[i][l]=v
-Q={}
-for i,d in byi.items():
-    tot=sum(d.values());pos=sum(v for v in d.values() if v>0)
-    if tot<=0 or pos<=0: continue
-    Q[i]={l:v*tot/pos for l,v in d.items() if v>0}
-# calibration to Joanna's Oct stock ledger (USD) by segment
-sl=pickle.load(open('/tmp/sl.pkl','rb'));oc=collections.defaultdict(lambda:[0,0])
-for r in sl:
-    if r and r[0]=='2026-10' and r[6] in SEG: oc[r[6]][0]+=r[10] or 0;oc[r[6]][1]+=(r[9] or 0)*cost.get(r[2],0)*FX
-CAL={s:oc[s][0]/oc[s][1] for s in SEG}
-print('cal',CAL)
+# 16-dec v2: quantities and values at 30-Nov-26 straight from Joanna's NetSuite "MT - Stock Ledger" (1-Sep-25 to 30-Nov-26), same cost basis as her Stock Position
+h_,MT=pickle.load(open('/tmp/mtsl.pkl','rb'))
+Q=collections.defaultdict(dict);VAL=collections.defaultdict(dict)
+for r in MT:
+    if not r[18]: continue
+    l=r[0].split(':')[-1];i=r[1]
+    Q[i][l]=Q[i].get(l,0)+r[18];VAL[i][l]=VAL[i].get(l,0)+(r[20] or 0)
+    if r[1] not in M['seg'] and r[3]: M['seg'][i]=str(r[3]).split(':')[0].strip()
+    M['desc'].setdefault(i,r[2] or '')
+cost={i:(sum(VAL[i].values())/sum(Q[i].values()) if sum(Q[i].values()) else 0) for i in Q}
+CAL={s:1.0 for s in SEG}
 rc={r['itemid']:r for r in R['rcp']}
 L=json.load(open('/tmp/w/data/ledger.json'));A=json.load(open('/tmp/w/data/amz.json'))
 rank={x['id']:x['r'] for x in A['skus'] if '|' not in x['b']}
@@ -42,15 +36,15 @@ items=[];locs=[]
 for i,d in Q.items():
     s=seg(i)
     if s not in SEG: continue
-    qt=sum(d.values());uc=cost.get(i,0)*FX*CAL[s];v=qt*uc
+    qt=sum(d.values());v=sum(VAL[i].values());uc=v/qt if qt else 0
     if v<1: continue
     r=rc.get(i,{});left=qt;age=[]
     for k in ['r3','r6','r12','r24']:
         a=min(left,max(0,r.get(k) or 0));age.append(a);left-=a
-    age.append(left);age=[a*uc for a in age]
+    age.append(left);age=[a*uc for a in age]  # FIFO units at item average
     g=[0]*5;rg=[0]*4
     for l,x in d.items():
-        g[GR.index(grp(l))]+=x*uc;rg[RG.index(reg(l))]+=x*uc;locs.append([s,l,grp(l),reg(l),i,round(x),round(x*uc)])
+        vx=VAL[i][l];g[GR.index(grp(l))]+=vx;rg[RG.index(reg(l))]+=vx;locs.append([s,l,grp(l),reg(l),i,round(x),round(vx)])
     dem=sum(L['sku'][i]['d']) if i in L['sku'] and 'd' in L['sku'][i] else 0
     cov=min(qt,dem)*uc if dem>0 else 0
     items.append({'id':i,'s':s,'n':M['desc'].get(i,''),'q':round(qt),'v':round(v),'a':[round(x) for x in age],'g':[round(x) for x in g],'rg':[round(x) for x in rg],
@@ -75,7 +69,7 @@ wt,wd=ns(wt),ns(wd);print('ONC transit w',wt,'dep w',wd)
 ws=collections.defaultdict(float)
 for i,d in Q.items():
     for l,x in d.items():
-        if '- ONC -' in l or l.endswith('- ONC'): ws[seg(i) if seg(i) in SEG else 'Other']+=x*cost.get(i,0)*FX
+        if '- ONC -' in l or l.endswith('- ONC'): ws[seg(i) if seg(i) in SEG else 'Other']+=VAL[i][l]
 ws=ns(ws);print('ONC stock w',ws)
 O={s:{'ext':0,'dep':0,'tr':0,'pa':0,'prov':0} for s in SEG+['Other']}
 for e,ent in BS.items():
