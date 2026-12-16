@@ -411,23 +411,24 @@ function vSl(){
 
 /* ---- Inventory (Joanna 16-dec): physical stock at 30-Nov-26 by business segment, aging, location, in transit, deposits ---- */
 const IV=D.INV;const AGE=["0-3 months","3-6 months","6-12 months","12-24 months","Over 24 months"];
+const ivItems=()=>S.rg?IV.items.filter(x=>x.R&&x.R[S.rg]).map(x=>({...x,...x.R[S.rg]})):IV.items;
 const ivF=()=>S.cu==="usd"?1:1/FX;
 const ivSeg=()=>{const b=BZ.find(b=>b[0]===S.bz);return b[2];};
 function ivAgg(segs,N){const f=ivF();const o={};
-  for(const s of segs){const it=IV.items.filter(x=>x.s===s);const t={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:it.length};
+  for(const s of segs){const it=ivItems().filter(x=>x.s===s);const t={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:it.length};
     for(const x of it){t.v+=x.v*f;t.q+=x.q;x.a.forEach((v,i)=>t.a[i]+=v*f);x.g.forEach((v,i)=>t.g[i]+=v*f);x.rg.forEach((v,i)=>t.rg[i]+=v*f);
       if(x.d>0){t.cv+=x.cv*f;t.ex+=(x.v-x.cv)*f;}else t.nd+=x.v*f;if(N&&!(x.r>0&&x.r<=N))t.out+=x.v*f;}
-    const b=IV.bs[s];["ext","dep","tr","pa","prov"].forEach(k=>t[k]=b[k]*f);o[s]=t;}
+    const b=(S.rg?IV.bsR[S.rg]:IV.bs)[s];["ext","dep","tr","pa","prov"].forEach(k=>t[k]=b[k]*f);o[s]=t;}
   if(segs.length>1){const T={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:0,ext:0,dep:0,tr:0,pa:0,prov:0};
     for(const s of segs){const x=o[s];for(const k of Object.keys(T)){if(Array.isArray(T[k]))x[k].forEach((v,i)=>T[k][i]+=v);else T[k]+=x[k];}}o.T=T;}
   return o;}
 const ivCols=segs=>segs.length>1?[...segs.map(s=>[s,BN[s]]),["T","Total"]]:[[segs[0],BN[segs[0]]]];
 function ivRisk(N){const f=ivF();const segs=ivSeg();
-  return IV.items.filter(x=>segs.includes(x.s)).map(x=>{const ex=x.d>0?x.v-x.cv:x.v;const gi=x.g.indexOf(Math.max(...x.g));
+  return ivItems().filter(x=>segs.includes(x.s)).map(x=>{const ex=x.d>0?x.v-x.cv:x.v;const gi=x.g.indexOf(Math.max(...x.g));
     return{...x,risk:ex*f,vv:x.v*f,old:(x.a[3]+x.a[4])*f,mc:x.d>0?x.q/(x.d/12):null,loc:IV.gr[gi],out:N&&!(x.r>0&&x.r<=N)};}).filter(x=>x.risk>0.5).sort((a,b)=>b.risk-a.risk);}
 function vIv(){
   const segs=ivSeg();const N=S.n;const o=ivAgg(segs,N);const cols=ivCols(segs);const K=cols[cols.length-1][0];const T=o[K];const bz=BZ.find(b=>b[0]===S.bz);
-  let h=`<h2>Inventory</h2><p class="per">${esc(bz[1])}, ${sym()}k, physical stock at ${IV.asof} by business segment, all regions, NetSuite</p>`;
+  let h=`<h2>Inventory</h2><p class="per">${esc(bz[1])}, ${sym()}k, physical stock at ${IV.asof} by business segment, ${S.rg?esc(RGN[S.rg])+" by stock location (China in US & Other; in transit, deposits and provision split by each segment's stock)":"all regions"}, NetSuite</p>`;
   const th=`<thead><tr><th>${sym()}k</th>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead>`;
   const row=(l,fn,cl,fmt)=>`<tr class="${cl||""}"><td>${l}</td>${cols.map(c=>`<td>${(fmt||fk)(fn(o[c[0]]))}</td>`).join("")}</tr>`;
   h+=`<div class="grid2"><div class="blk"><h3>Inventory position</h3><div class="tw"><table>${th}<tbody>`;
@@ -446,7 +447,7 @@ function vIv(){
   IV.gr.forEach((g,i)=>{h+=row(g,x=>x.g[i],g==="Blocked stock"?"s":"");});h+=row("Physical stock",x=>x.v,"T");
   h+=`<tr class="sp"><td colspan="${cols.length+1}"></td></tr>`;IV.rgn.forEach((g,i)=>{h+=row(g,x=>x.rg[i],"s");});
   h+=`</tbody></table></div></div></div>`;
-  {const EN={ONC:"Onco (ONC)",KGP:"KG Physio (KGP)",BOB:"Boba Inc (BOB)",TFL:"Tutti Frutti Direct (TFL)",HUS:"Heroes US (HUS)",HAP:"Heroes Australia (HAP)"};const f=ivF();const T=[0,0,0,0,0,0,0];
+  if(!S.rg){const EN={ONC:"Onco (ONC)",KGP:"KG Physio (KGP)",BOB:"Boba Inc (BOB)",TFL:"Tutti Frutti Direct (TFL)",HUS:"Heroes US (HUS)",HAP:"Heroes Australia (HAP)"};const f=ivF();const T=[0,0,0,0,0,0,0];
    h+=`<div class="blk"><h3>Reconciliation to the general ledger by legal entity</h3><div class="tw"><table><thead><tr><th>${sym()}k</th><th>Stock ledger</th><th>Amazon brands</th><th>Other segments</th><th>Provision journals</th><th>Stock ledger net of provision</th><th>120201 Inventory</th><th>Difference</th></tr></thead><tbody>`;
    for(const r of IV.rec){r.slice(1).forEach((v,i)=>T[i]+=v);h+=`<tr><td>${esc(EN[r[0]])}</td>${r.slice(1).map(v=>`<td>${fk(v*f)}</td>`).join("")}</tr>`;}
    h+=`<tr class="T"><td>Total</td>${T.map(v=>`<td>${fk(v*f)}</td>`).join("")}</tr></tbody></table></div></div>`;}
@@ -652,7 +653,7 @@ async function excel(){
     const row2=ex.getRow(r+2);row2.getCell(1).value="Units";row2.getCell(2).value={formula:`IF($B$5="Budget worst case",SUMPRODUCT(${match}*${P("G")}),SUMPRODUCT(${matchQ}*${Q("G")}))`};style(row2,"",[INT]);
     ex.getColumn(1).width=24;ex.getColumn(2).width=18;
     {const wi=sheet("Inventory",C.sage);const segs=["BOB","BUG","TRU","BUZ"];const o=ivAgg(segs,S.n);const cols=ivCols(segs);
-      title(wi,"Inventory at "+IV.asof+" by business segment",`${cur} thousands. Physical stock from the NetSuite MT - Stock Ledger at ${IV.asof}, all regions. In transit, deposits and provision from the 30-Nov balance sheet.`);let rr=4;
+      title(wi,"Inventory at "+IV.asof+" by business segment",`${cur} thousands. Physical stock from the NetSuite MT - Stock Ledger at ${IV.asof}, ${S.rg?RGN[S.rg]+" by stock location (China in US & Other; in transit, deposits and provision split by each segment's stock)":"all regions"}. In transit, deposits and provision from the 30-Nov balance sheet.`);let rr=4;
       const W=(l,fn,cl,fm)=>{const row=wi.getRow(rr);setv(row,[l,...cols.map(c=>fn(o[c[0]]))]);style(row,cl||"",[fm||NUM]);rr++;};
       const H=t=>{wi.getCell(rr,1).value=t;wi.getCell(rr,1).font={name:"Georgia",size:12};rr++;hdr(wi,rr,[cur+" k",...cols.map(c=>c[1])]);rr++;};
       H("Inventory position");W("Physical stock",x=>x.v,"b");W("External inventory in transit",x=>x.ext);W("Supplier deposits",x=>x.dep);W("Inventory and deposits",x=>x.v+x.ext+x.dep,"T");
@@ -661,19 +662,19 @@ async function excel(){
       if(S.n){W("Stock of SKUs outside "+snm(S.n),x=>x.out);}rr++;
       H("Aging");AGE.forEach((a_,i)=>W(a_,x=>x.a[i]));W("Physical stock",x=>x.v,"T");W("Older than 12 months %",x=>x.v?(x.a[3]+x.a[4])/x.v:0,"p",PCT);rr++;
       H("Location");IV.gr.forEach((g,i)=>W(g,x=>x.g[i]));W("Physical stock",x=>x.v,"T");IV.rgn.forEach((g,i)=>W(g,x=>x.rg[i]));rr++;
-      {const EN={ONC:"Onco (ONC)",KGP:"KG Physio (KGP)",BOB:"Boba Inc (BOB)",TFL:"Tutti Frutti Direct (TFL)",HUS:"Heroes US (HUS)",HAP:"Heroes Australia (HAP)"};const f=ivF();wi.getCell(rr,1).value="Reconciliation to the general ledger by legal entity (US Reporting Book)";wi.getCell(rr,1).font={name:"Georgia",size:12};rr++;
+      if(!S.rg){const EN={ONC:"Onco (ONC)",KGP:"KG Physio (KGP)",BOB:"Boba Inc (BOB)",TFL:"Tutti Frutti Direct (TFL)",HUS:"Heroes US (HUS)",HAP:"Heroes Australia (HAP)"};const f=ivF();wi.getCell(rr,1).value="Reconciliation to the general ledger by legal entity (US Reporting Book)";wi.getCell(rr,1).font={name:"Georgia",size:12};rr++;
        hdr(wi,rr,[cur+" k","Stock ledger","Amazon brands","Other segments","Provision journals","Stock ledger net of provision","120201 Inventory","Difference"]);rr++;const r0=rr;
        for(const r of IV.rec){const row=wi.getRow(rr);setv(row,[EN[r[0]],...r.slice(1).map(v=>v*f)]);style(row,"",[NUM]);rr++;}
        const row=wi.getRow(rr);setv(row,["Total"]);for(let c=2;c<=8;c++){const L_=String.fromCharCode(64+c);row.getCell(c).value={formula:`SUM(${L_}${r0}:${L_}${rr-1})`};}style(row,"T",[NUM]);for(let c=7;c<=8;c++)wi.getColumn(c).width=14;}
       wi.getColumn(1).width=40;for(let i=2;i<=6;i++)wi.getColumn(i).width=14;}
     {const wk=sheet("Inventory by SKU",C.mint);const f=ivF();title(wk,"Inventory by SKU at "+IV.asof,`${cur}. Physical stock by business segment; aging by FIFO on receipts; FY27 demand = worst case budget units; rank = FY27 net revenue rank within brand.`);let rr=4;
       hdr(wk,rr,["SKU","Description","Segment","Units",cur+" stock",...AGE,...IV.gr,...IV.rgn,"FY27 demand units","Months of cover","Covered by FY27 demand","Stock at risk","FY27 rank","Last receipt"]);rr++;
-      for(const x of IV.items){const row=wk.getRow(rr);setv(row,[x.id,x.n,BN[x.s],x.q,x.v*f,...x.a.map(v=>v*f),...x.g.map(v=>v*f),...x.rg.map(v=>v*f),x.d,x.d>0?x.q/(x.d/12):null,x.cv*f,(x.d>0?x.v-x.cv:x.v)*f,x.r||null,x.lr]);
+      for(const x of ivItems()){const row=wk.getRow(rr);setv(row,[x.id,x.n,BN[x.s],x.q,x.v*f,...x.a.map(v=>v*f),...x.g.map(v=>v*f),...x.rg.map(v=>v*f),x.d,x.d>0?x.q/(x.d/12):null,x.cv*f,(x.d>0?x.v-x.cv:x.v)*f,x.r||null,x.lr]);
         row.eachCell((c,i)=>{c.font=font;if(i>=4&&i<=23)c.numFmt=INT;if(i===24)c.numFmt='0.0;(0.0);"-"';if(i>=25&&i<=26)c.numFmt=INT;});rr++;}
       wk.getColumn(1).width=22;wk.getColumn(2).width=40;for(let i=3;i<=28;i++)wk.getColumn(i).width=13;wk.views=[{showGridLines:false,state:"frozen",xSplit:1,ySplit:4}];wk.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:28}};}
     {const wl=sheet("Inventory by location",C.mint);const f=ivF();title(wl,"Inventory by NetSuite location at "+IV.asof,`${cur}. Business segment by item.`);let rr=4;
       hdr(wl,rr,["Segment","Location","Location group","Region","SKU","Units",cur+" stock"]);rr++;
-      for(const x of IV.locs){const row=wl.getRow(rr);setv(row,[BN[x[0]],x[1],x[2],x[3],x[4],x[5],x[6]*f]);row.eachCell((c,i)=>{c.font=font;if(i>=6)c.numFmt=INT;});rr++;}
+      for(const x of IV.locs.filter(x=>!S.rg||(S.rg==="E")===(x[3]==="UK & EU"))){const row=wl.getRow(rr);setv(row,[BN[x[0]],x[1],x[2],x[3],x[4],x[5],x[6]*f]);row.eachCell((c,i)=>{c.font=font;if(i>=6)c.numFmt=INT;});rr++;}
       wl.getColumn(1).width=12;wl.getColumn(2).width=40;wl.getColumn(3).width=18;wl.getColumn(4).width=14;wl.getColumn(5).width=22;wl.getColumn(6).width=10;wl.getColumn(7).width=12;wl.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:7}};}
     const buf=await wb.xlsx.writeBuffer();
     await save(`Amazon Lite FY27 scenarios ${cur}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));

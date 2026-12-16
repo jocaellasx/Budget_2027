@@ -1,22 +1,23 @@
 /* ---- Inventory (Joanna 16-dec): physical stock at 30-Nov-26 by business segment, aging, location, in transit, deposits ---- */
 const IV=D.INV;const AGE=["0-3 months","3-6 months","6-12 months","12-24 months","Over 24 months"];
+const ivItems=()=>S.rg?IV.items.filter(x=>x.R&&x.R[S.rg]).map(x=>({...x,...x.R[S.rg]})):IV.items;
 const ivF=()=>S.cu==="usd"?1:1/FX;
 const ivSeg=()=>{const b=BZ.find(b=>b[0]===S.bz);return b[2];};
 function ivAgg(segs,N){const f=ivF();const o={};
-  for(const s of segs){const it=IV.items.filter(x=>x.s===s);const t={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:it.length};
+  for(const s of segs){const it=ivItems().filter(x=>x.s===s);const t={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:it.length};
     for(const x of it){t.v+=x.v*f;t.q+=x.q;x.a.forEach((v,i)=>t.a[i]+=v*f);x.g.forEach((v,i)=>t.g[i]+=v*f);x.rg.forEach((v,i)=>t.rg[i]+=v*f);
       if(x.d>0){t.cv+=x.cv*f;t.ex+=(x.v-x.cv)*f;}else t.nd+=x.v*f;if(N&&!(x.r>0&&x.r<=N))t.out+=x.v*f;}
-    const b=IV.bs[s];["ext","dep","tr","pa","prov"].forEach(k=>t[k]=b[k]*f);o[s]=t;}
+    const b=(S.rg?IV.bsR[S.rg]:IV.bs)[s];["ext","dep","tr","pa","prov"].forEach(k=>t[k]=b[k]*f);o[s]=t;}
   if(segs.length>1){const T={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:0,ext:0,dep:0,tr:0,pa:0,prov:0};
     for(const s of segs){const x=o[s];for(const k of Object.keys(T)){if(Array.isArray(T[k]))x[k].forEach((v,i)=>T[k][i]+=v);else T[k]+=x[k];}}o.T=T;}
   return o;}
 const ivCols=segs=>segs.length>1?[...segs.map(s=>[s,BN[s]]),["T","Total"]]:[[segs[0],BN[segs[0]]]];
 function ivRisk(N){const f=ivF();const segs=ivSeg();
-  return IV.items.filter(x=>segs.includes(x.s)).map(x=>{const ex=x.d>0?x.v-x.cv:x.v;const gi=x.g.indexOf(Math.max(...x.g));
+  return ivItems().filter(x=>segs.includes(x.s)).map(x=>{const ex=x.d>0?x.v-x.cv:x.v;const gi=x.g.indexOf(Math.max(...x.g));
     return{...x,risk:ex*f,vv:x.v*f,old:(x.a[3]+x.a[4])*f,mc:x.d>0?x.q/(x.d/12):null,loc:IV.gr[gi],out:N&&!(x.r>0&&x.r<=N)};}).filter(x=>x.risk>0.5).sort((a,b)=>b.risk-a.risk);}
 function vIv(){
   const segs=ivSeg();const N=S.n;const o=ivAgg(segs,N);const cols=ivCols(segs);const K=cols[cols.length-1][0];const T=o[K];const bz=BZ.find(b=>b[0]===S.bz);
-  let h=`<h2>Inventory</h2><p class="per">${esc(bz[1])}, ${sym()}k, physical stock at ${IV.asof} by business segment, all regions, NetSuite</p>`;
+  let h=`<h2>Inventory</h2><p class="per">${esc(bz[1])}, ${sym()}k, physical stock at ${IV.asof} by business segment, ${S.rg?esc(RGN[S.rg])+" by stock location (China in US & Other; in transit, deposits and provision split by each segment's stock)":"all regions"}, NetSuite</p>`;
   const th=`<thead><tr><th>${sym()}k</th>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead>`;
   const row=(l,fn,cl,fmt)=>`<tr class="${cl||""}"><td>${l}</td>${cols.map(c=>`<td>${(fmt||fk)(fn(o[c[0]]))}</td>`).join("")}</tr>`;
   h+=`<div class="grid2"><div class="blk"><h3>Inventory position</h3><div class="tw"><table>${th}<tbody>`;
