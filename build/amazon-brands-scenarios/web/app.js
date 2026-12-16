@@ -117,15 +117,15 @@ let draws=[];
 
 /* tables */
 function plTable(cols,hl){
-  let h=`<div class="tw"><table><thead><tr><th>${sym()}k</th>${cols.map((c,i)=>`<th class="${i===hl?"sel":""}">${esc(c.n)}</th>`).join("")}</tr></thead><tbody>`;
-  for(const [k,l,cl] of ROWS){h+=`<tr class="${cl}"><td>${l}</td>${cols.map((c,i)=>{const v=val(c.p,k);return`<td class="${i===hl?"sel":""}">${k.endsWith("%")?fp(v):fk(v)}</td>`;}).join("")}</tr>`;}
+  let h=`<div class="tw"><table><thead><tr><th>${sym()}k</th>${cols.map((c,i)=>`<th class="${i===hl?"sel":""}${c.bc?" bc":""}">${esc(c.n)}</th>`).join("")}</tr></thead><tbody>`;
+  for(const [k,l,cl] of ROWS){h+=`<tr class="${cl}"><td>${l}</td>${cols.map((c,i)=>{const v=val(c.p,k);return`<td class="${i===hl?"sel":""}${c.bc?" bc":""}">${k.endsWith("%")?fp(v):fk(v)}</td>`;}).join("")}</tr>`;}
   return h;
 }
 
 function vSc(){
   const b=biz(),bs=b[2];const a26=agg26(bs);const sc=SC.map(s=>agg27(bs,s[0]));const bud=pl(sc[0].t);
-  const cols=[{n:"FY26 Actuals",p:pl(a26.t)},...sc.map((a,i)=>({n:"FY27 "+SC[i][1],p:pl(a.t),a})),{n:"FY27 Budget best case",p:pl(aggBest(bs).t)},{n:"FY27 Original budget",p:pl(aggO(bs).t)}];
-  const hl=1+SC.findIndex(s=>s[0]===S.n);
+  const cols=[{n:"FY26 Actuals",p:pl(a26.t)},{n:"FY27 "+SC[0][1],p:pl(sc[0].t),a:sc[0]},{n:"FY27 Budget best case",p:pl(aggBest(bs).t),bc:1},...sc.slice(1).map((a,i)=>({n:"FY27 "+SC[i+1][1],p:pl(a.t),a})),{n:"FY27 Original budget",p:pl(aggO(bs).t)}];
+  const hl=(i=>i>0?i+2:1)(SC.findIndex(s=>s[0]===S.n));
   let h=`<h2>FY27 scenarios</h2><p class="per">${esc(b[1])}, ${sym()}k, top SKUs by FY27 net revenue within each brand; Top N also sells through existing stock of other SKUs</p>`;
   h+=`<div class="grid3"><div><h3>Net revenue and PC3</h3>${lg([{n:"Net revenue",c:C.g},{n:"PC3",c:C.gold}])}<svg class="chart" id="c1"></svg></div><div><h3>Retained vs budget</h3>`;
   h+=`<div class="tw"><table><thead><tr><th></th>${SC.slice(1).map(s=>`<th>${s[1]}</th>`).join("")}</tr></thead><tbody>`;
@@ -134,12 +134,12 @@ function vSc(){
   h+=`<tr><td>Units</td>${ret("u")}</tr><tr><td>Net revenue</td>${ret("nr")}</tr><tr><td>PC1</td>${ret("pc1")}</tr><tr class="T"><td>PC3</td>${ret("pc3")}</tr>`;
   h+=`<tr class="s"><td>PC3 lost vs budget</td>${SC.slice(1).map((s,i)=>`<td>${fk(pl(sc[i+1].t).pc3-bud.pc3)}</td>`).join("")}</tr></tbody></table></div></div></div>`;
   h+=`<div class="blk"><h3>P&amp;L to PC3</h3>${plTable(cols,hl)}`;
-  if(b[0]==="ALL"&&!S.rg){const E=cols.map((c,i)=>i&&c.n!=="FY27 Original budget"?ebitda(c.p):null);const cl=i=>i===hl?"sel":"";
+  if(b[0]==="ALL"&&!S.rg){const E=cols.map((c,i)=>i&&c.n!=="FY27 Original budget"?ebitda(c.p):null);const cl=i=>(i===hl?"sel":"")+(cols[i].bc?" bc":"");
     const r_=(l,fn_,c_="")=>`<tr class="${c_}"><td>${l}</td>${cols.map((c,i)=>`<td class="${cl(i)}">${E[i]?fn_(E[i],c.p):"-"}</td>`).join("")}</tr>`;
     h+=`<tr class="sp"><td colspan="7"></td></tr>`;
     OPX.ln.forEach(([l],j)=>{h+=r_(l,e=>fk(e.ln[j][1]),"s");});
     h+=r_("Total opex",e=>fk(e.op),"t")+r_("EBITDA",e=>fk(e.g),"T")+r_("EBITDA %",(e,p)=>fp(p.nr?e.g/p.nr:0),"p");}
-  h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="s"><td>Units</td><td>-</td>${sc.map((a,i)=>`<td class="${i+1===hl?"sel":""}">${fn(a.t[0])}</td>`).join("")}<td>${fn(aggBest(bs).t[0])}</td><td>-</td></tr>`;
+  h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="s"><td>Units</td><td>-</td>${[sc[0].t[0],aggBest(bs).t[0],...sc.slice(1).map(a=>a.t[0])].map((u,i)=>`<td class="${i+1===hl?"sel":""}${i===1?" bc":""}">${fn(u)}</td>`).join("")}<td>-</td></tr>`;
   h+=`<tr class="s"><td>SKUs</td><td>-</td>${sc.map((a,i)=>`<td class="${i+1===hl?"sel":""}">${a.n}</td>`).join("")}</tr>`;
   h+=`<tr class="s"><td>PC3, kept SKUs only</td><td>-</td>${SC.map((s_,i)=>`<td class="${i+1===hl?"sel":""}">${fk(pl(agg27b(bs,s_[0]).t).pc3)}</td>`).join("")}</tr>`;
   {const W=SC.map(s=>wcRows(lagg(bs,s[0])).dwc);h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="b"><td>Change in working capital</td><td></td>${W.map((d,i)=>`<td class="${i+1===hl?"sel":""}"></td>`).join("")}</tr>`;
@@ -440,13 +440,13 @@ async function excel(){
     const ws=sheet("Scenarios",C.g);title(ws,"FY27 scenarios to PC3",`${cur} thousands. FY26 = actuals Jan-Oct + forecast Nov-Dec. Top N = SKUs ranked by FY27 net revenue within each brand; Top N P&L includes sell-through of existing stock of other SKUs (Stock ledger).`);
     let r=4;
     for(const b of BZ.map(x=>[x[0],x[1]+rl(),RB(x[2])])){
-      const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),...sc.map(a=>pl(a.t)),pl(aggBest(b[2]).t),pl(aggO(b[2]).t)];
+      const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),pl(sc[0].t),pl(aggBest(b[2]).t),...sc.slice(1).map(a=>pl(a.t)),pl(aggO(b[2]).t)];const r0=r;
       ws.getCell(r,1).value=b[1];ws.getCell(r,1).font={name:"Georgia",size:12};r++;
-      hdr(ws,r,[cur+" k","FY26 Actuals",...SC.map(s=>"FY27 "+s[1]),"FY27 Budget best case","FY27 Original budget"]);r++;
+      hdr(ws,r,[cur+" k","FY26 Actuals","FY27 "+SC[0][1],"FY27 Budget best case",...SC.slice(1).map(s=>"FY27 "+s[1]),"FY27 Original budget"]);r++;
       for(const [k,l,cl] of ROWS){const row=ws.getRow(r);setv(row,[l,...cols.map(p=>val(p,k))]);style(row,cl,[k.endsWith("%")?PCT:NUM]);r++;}
       if(b[0]==="ALL"&&!S.rg){const E=cols.map((p,i)=>i===cols.length-1?{ln:OPX.ln.map(()=>[0,null]),op:null,g:null}:ebitda(p,S.cu));const W_=(l,vals,cl,fm)=>{const rw=ws.getRow(r);setv(rw,[l,null,...vals.slice(1)]);style(rw,cl,[fm||NUM]);r++;};
         OPX.ln.forEach(([l],j)=>W_(l,E.map(e=>e.ln[j][1]),""));W_("Total opex",E.map(e=>e.op),"t");W_("EBITDA",E.map(e=>e.g),"T");W_("EBITDA %",E.map((e,i)=>e.g!==null&&cols[i].nr?e.g/cols[i].nr:null),"p",PCT);}
-      let row=ws.getRow(r);setv(row,["Units",null,...sc.map(a=>a.t[0]),aggBest(b[2]).t[0]]);style(row,"",[INT]);r++;
+      let row=ws.getRow(r);setv(row,["Units",null,sc[0].t[0],aggBest(b[2]).t[0],...sc.slice(1).map(a=>a.t[0])]);style(row,"",[INT]);r++;for(let q=r0+2;q<r;q++){const c_=ws.getRow(q).getCell(4);c_.font={...(c_.font||{}),color:{argb:"FF2F5D8A"}};}
       row=ws.getRow(r);setv(row,["SKUs",null,...sc.map(a=>a.n)]);style(row,"",[INT]);r++;
       row=ws.getRow(r);setv(row,["PC3, kept SKUs only",null,...SC.map(s_=>pl(agg27b(b[2],s_[0]).t).pc3)]);style(row,"",[NUM]);r++;
       {const W=SC.map(s=>wcRows(lagg(b[2],s[0])).dwc);QN.forEach((q,j)=>{const rw=ws.getRow(r);setv(rw,["Change in working capital "+q,null,...W.map(d=>d[j])]);style(rw,"",[NUM]);r++;});
