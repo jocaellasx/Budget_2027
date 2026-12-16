@@ -25,7 +25,7 @@ def even(monthly,lag=0):
         ds=month_days(m)
         for d in ds: day[d+datetime.timedelta(days=lag)]+=v/len(ds)
     return spread(day)
-LINES=["Amazon receipts (net of Amazon fees)","DTC receipts","B2B receipts","Opening receivables collected","Amazon PPC","DTC marketing","B2B marketing","DTC & B2B fulfilment and commissions","Live POs - Payment","Live POs - Freight & Duty","New POs - Deposit","New POs - Balance","New POs - Freight & Duty"]
+LINES=["Amazon receipts (net of Amazon fees)","DTC receipts","B2B receipts","Opening receivables collected","Amazon PPC","DTC marketing","B2B marketing","DTC & B2B fulfilment and commissions","Live POs - Balance","Live POs - Freight & Duty","New POs - Deposit","New POs - Balance","New POs - Freight & Duty"]
 res={}
 for e,bs in E.items():
     R={l:[0.0]*53 for l in LINES}

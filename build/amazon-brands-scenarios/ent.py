@@ -81,17 +81,18 @@ for r in EBD['rows']:
     if r['k'] in ('eb0','sv','cv','ebc'):
         for e,c in (('ONC','Onco Group'),('KGP','KG Physio'),('BOB','Boba')): EB.setdefault(e,{})[r['k']]=round(r['v'][cols.index(c)]*1000)
 # Bridge model (Top 20, all regions) -> Downside trading cash, USD
-OLD={'ONC':6911e3+223e3+916e3,'KGP':5733e3,'BOB':4827e3+257e3+1310e3}  # in-year receipts of the 15:09 weekly file loaded in the Downside
 ARD={'ONC':907e3,'KGP':776.6e3,'BOB':627.2e3}  # Downside: receivables 2026 collected in 2027 (its file)
+HO=json.load(open('/tmp/w/data/her_up22.json'));HN=json.load(open('/tmp/w/data/her_new.json'))  # weekly file loaded in the Downside (up22) / current file
+RECL=['Amazon receipts (net of Amazon fees)','DTC receipts','B2B receipts','Opening receivables collected'];MKTL=['Amazon PPC','DTC marketing','B2B marketing'];FUL='DTC & B2B fulfilment and commissions'
+def ysum(H,e,ls,lo='2027-01-04',hi='2028-01-03'): return 1e3*sum(v for l in ls for w,v in H[e].get(l,{}).items() if lo<=w<hi)
 BR={}
 for e in ['ONC','KGP','BOB']:
-    m=OUT[''][  '20'][e];ar0=L['ar0'][{'ONC':'BUG','KGP':'BUZ','BOB':'BOB'}[e]]+(L['ar0']['TRU'] if e=='ONC' else 0)
+    m=OUT['']['20'][e];d=DN[e];AL=list(HN[e])
     tp=sum(sum(x[1:]) for x in TUT[''].get(e,[[0]*7])) if e in TUT[''] else 0
-    newin=m['rec']-ar0;d=DN[e]
-    b={'model':m['cash']+tp,'old':OLD[e]-newin,'ar':ARD[e]-ar0}
-    b['tut']=d['cobros']-OLD[e]-ARD[e]-tp
-    b['po']=d['pos']-m['po'];b['mkt']=d['mkt']-m['mkt']
-    b['dn']=d['cobros']+d['mkt']+d['pos'];b['oth']=b['dn']-sum(b[k] for k in ('model','old','ar','tut','po','mkt'))
+    POL=[l for l in AL if l not in RECL+MKTL+[FUL]]
+    b={'model':m['cash']+tp,'wk53':-ysum(HN,e,AL,'2026-12-28','2027-01-04'),'old':ysum(HO,e,AL)-ysum(HN,e,AL),'ful':-ysum(HO,e,[FUL]),
+       'tut':d['cobros']-ysum(HO,e,RECL)-tp,'mkt':d['mkt']-ysum(HO,e,MKTL),'po':d['pos']-ysum(HO,e,POL)}
+    b['dn']=d['cobros']+d['mkt']+d['pos'];b['oth']=b['dn']-sum(b[k] for k in ('model','wk53','old','ful','tut','mkt','po'))
     BR[e]={k:round(v) for k,v in b.items()}
 print('BR',{e:{k:round(v/1e3) for k,v in x.items()} for e,x in BR.items()})
 json.dump({'m':OUT,'dn':DN,'tut':TUT,'eb':EB,'br':BR,'asof':'Heroes Cash Flow, week of 14-Dec-26, Downside (Nexxus off), 2027'},open('/tmp/w/data/ent.json','w'))
