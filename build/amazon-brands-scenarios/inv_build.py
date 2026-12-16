@@ -52,9 +52,16 @@ for i,d in Q.items():
 tot=collections.defaultdict(float)
 for x in items: tot[x['s']]+=x['v']
 print({k:round(v) for k,v in tot.items()},round(sum(tot.values())))
-# balance sheet 30-Nov (GBP for ONC/KGP, USD for BOB)
-BS={'ONC':{'dep':72672,'tr':176448,'pa':187717,'ext':339273,'fx':FX},'KGP':{'dep':51446,'tr':83771,'pa':-8923,'ext':251319,'fx':FX},'BOB':{'dep':170138,'tr':116537,'pa':-205719,'ext':76207,'fx':1}}
-PROV={'BOB':292021.47,'KGP':546314.22,'ONC':285267.47}
+# balance sheet 30-Nov-26, NetSuite US Reporting Book (USD, same basis as the MT stock ledger) - Joanna 16-dec
+GL=json.load(open('/tmp/w/inv/gl_usbook_30nov.json'))
+PROV={'BOB':292021.47,'KGP':546314.22,'ONC':285267.47}  # 120201 provision journals (Oct-26 Stock Position; unchanged in Nov)
+h2,MT2=pickle.load(open('/tmp/mtsl2.pkl','rb'))
+nn=lambda x:float(x.replace(',','')) if x.strip() else 0
+ENTN={'KG PHYSIO LTD':'KGP','ONCO GROUP LIMITED':'ONC','BOBA INC':'BOB','TUTTI FRUTTI DIRECT LIMITED':'TFL','HEROES TECHNOLOGY (US) LLC':'HUS','HEROES AUSTRALIA PTY LTD':'HAP'}
+ES=collections.defaultdict(lambda:collections.defaultdict(float))
+for r in MT2:
+    e=ENTN[r[4].split(':')[-1].strip()];sg=M['seg'].get(r[1].strip()) or r[3].split(':')[0].strip()
+    ES[e][sg if sg in SEG else 'Other']+=nn(r[20])
 # ONC split weights from Oct Stock Position RAW_POs (ONCO, arrivals Nov-Dec)
 wb=openpyxl.load_workbook('/mnt/user-data/uploads/6d43bfbc-Stock_Position_october.xlsx',read_only=True,data_only=True)
 wt=collections.defaultdict(float);wd=collections.defaultdict(float)
@@ -64,25 +71,22 @@ for r in list(wb['RAW_POs'].iter_rows(values_only=True))[1:]:
     if r[6]=='In Transit': wt[sg]+=r[12] or 0
     elif r[6] in('Awaiting Shipment',None): wd[sg]+=r[12] or 0
 ns=lambda w:{k:v/sum(w.values()) for k,v in w.items()}
-wt,wd=ns(wt),ns(wd);print('ONC transit w',wt,'dep w',wd)
-# ONC stock weights (items in ONC locations, all segments)
-ws=collections.defaultdict(float)
-for i,d in Q.items():
-    for l,x in d.items():
-        if '- ONC -' in l or l.endswith('- ONC'): ws[seg(i) if seg(i) in SEG else 'Other']+=VAL[i][l]
-ws=ns(ws);print('ONC stock w',ws)
+wt,wd=ns(wt),ns(wd)
 O={s:{'ext':0,'dep':0,'tr':0,'pa':0,'prov':0} for s in SEG+['Other']}
-for e,ent in BS.items():
-    for k in ['ext','dep','tr','pa']:
-        val=ent[k]*ent['fx']
-        if e=='KGP': O['BUZ'][k]+=val
-        elif e=='BOB': O['BOB'][k]+=val
-        else:
-            w={'ext':wt,'dep':wd}.get(k,ws)
-            for s,x in w.items(): O[s][k]+=val*x
-O['BOB']['prov']-=PROV['BOB'];O['BUZ']['prov']-=PROV['KGP']
-for s,x in ws.items(): O[s]['prov']-=PROV['ONC']*x
+for e in ['ONC','KGP','BOB']:
+    g=GL[e];ws=ns(ES[e])
+    vals={'ext':g.get('120207',0),'dep':g.get('120101',0),'tr':g.get('120205',0),'pa':g.get('120206',0),'prov':-PROV[e]}
+    for k,val in vals.items():
+        if e=='KGP': w={'BUZ':1.0}
+        elif e=='BOB': w={'BOB':1.0} if k in('ext','dep') else ws
+        else: w={'ext':wt,'dep':wd}.get(k,ws)
+        for s,x in w.items(): O[s][k]+=val*x
 O={s:{k:round(v) for k,v in d.items()} for s,d in O.items()}
 print(O)
-out={'asof':'30-Nov-26','seg':SEG,'gr':GR,'rgn':RG,'items':sorted(items,key=lambda x:-x['v']),'bs':O,'cal':CAL,'locs':locs}
+REC=[]
+for e in ['ONC','KGP','BOB','TFL','HUS','HAP']:
+    led=sum(ES[e].values());amz=sum(v for k,v in ES[e].items() if k in SEG);gl=GL[e].get('120201',0);pv=PROV.get(e,0)
+    REC.append([e,round(led),round(amz),round(led-amz),round(-pv),round(led-pv),round(gl),round(gl-(led-pv))])
+for r in REC: print(r)
+out={'asof':'30-Nov-26','rec':REC,'seg':SEG,'gr':GR,'rgn':RG,'items':sorted(items,key=lambda x:-x['v']),'bs':O,'cal':CAL,'locs':locs}
 json.dump(out,open('/tmp/w/data/inv.json','w'),separators=(',',':'))
