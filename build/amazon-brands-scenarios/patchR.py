@@ -15,7 +15,7 @@ rep("tg=MON[n][b]","tg=MON[n][bk]"); rep("tgt=A28[n][b]","tgt=A28[n][bk]")
 rep("A['dem'][m]+=dem[M]; A['sal'][m]+=sal[m]; A['rec'][m]+=rec[m]; A['recv'][m]+=recv[m]; A['clo'][m]+=clo[m]; A['inv'][m]+=cv_[m]",
     "W=wu(M); A['dem'][m]+=dem[M]*W; A['sal'][m]+=sal[m]*W; A['rec'][m]+=rec[m]*W; A['recv'][m]+=recv[m]*W; A['clo'][m]+=clo[m]*W; A['inv'][m]+=cv_[m]*W")
 rep("A['newu'][m]+=newu[m]","A['newu'][m]+=newu[m]*W")
-rep("A['cash_po'][bm]+=pv[m]*0.7; A['cash_fd'][m]+=pu[m]*fd_u; A['cash_fdl'][m]+=pu[m]*fd_u","A['cash_po'][bm]+=pv[m]*0.7*W; A['cash_fd'][m]+=pu[m]*fd_u*W; A['cash_fdl'][m]+=pu[m]*fd_u*W")
+rep("A['cash_po'][bm]+=pv[m]*1.0; A['cash_fd'][m]+=pu[m]*fd_u; A['cash_fdl'][m]+=pu[m]*fd_u","A['cash_po'][bm]+=pv[m]*1.0*W; A['cash_fd'][m]+=pu[m]*fd_u*W; A['cash_fdl'][m]+=pu[m]*fd_u*W")
 rep("A['cash_dep'][m-3]+=newu[m]*prod_u*0.3; A['cash_bal'][m-1]+=newu[m]*prod_u*0.7; A['cash_fd'][m]+=newu[m]*fd_u","A['cash_dep'][m-3]+=newu[m]*prod_u*0.3*W; A['cash_bal'][m-1]+=newu[m]*prod_u*0.7*W; A['cash_fd'][m]+=newu[m]*fd_u*W")
 rep("new28[k]*prod_u","new28[k]*wu(k)*prod_u")
 rep("A['open_u'][0]+=o; A['open_v'][0]+=o*avg","A['open_u'][0]+=o*wu0; A['open_v'][0]+=o*avg*wu0")

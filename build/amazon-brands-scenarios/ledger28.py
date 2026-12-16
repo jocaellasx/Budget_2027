@@ -44,6 +44,7 @@ for r in rows:
     rem=r['q']-(r['qr'] or 0)
     if rem<=0: continue
     dd=P(r['dd']) if r['dd'] else td
+    if dd<datetime.date(2026,12,15): continue  # overdue open POs ignored (Joanna 16-dic)
     m=0 if dd.year<=2026 else dd.month-1
     rate=(r['rate'] or 0)/(AUD if r['currency']==9 else 1)
     po[h][0][m]+=rem; po[h][1][m]+=rem*rate
@@ -130,7 +131,7 @@ for h,cv in V.items():
             A['dem'][m]+=dem[M]; A['sal'][m]+=sal[m]; A['rec'][m]+=rec[m]; A['recv'][m]+=recv[m]; A['clo'][m]+=clo[m]; A['inv'][m]+=cv_[m]
             A['newu'][m]+=newu[m]
             # cash: open POs: 70% balance month before arrival (min Jan), F&D at arrival; new POs: 30% at m-3, 70% at m-1, F&D at m
-            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*0.7; A['cash_fd'][m]+=pu[m]*fd_u; A['cash_fdl'][m]+=pu[m]*fd_u
+            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*1.0; A['cash_fd'][m]+=pu[m]*fd_u; A['cash_fdl'][m]+=pu[m]*fd_u
             if newu[m]:
                 A['cash_dep'][m-3]+=newu[m]*prod_u*0.3; A['cash_bal'][m-1]+=newu[m]*prod_u*0.7; A['cash_fd'][m]+=newu[m]*fd_u
         for k in range(3):
@@ -155,7 +156,7 @@ for h,cv in V.items():
 for n in SC:
     for b,A in agg[n].items():
         pre=[0.0]*24
-        dep0=A['po_open_v'][0]*0.3
+        dep0=0.0  # NetSuite: no supplier prepayments on open POs (Joanna 16-dic)
         # track: prepaid = dep0 + cumulative paid(open balances, new dep, new bal) - cumulative product value received
         recprod=[0.0]*12
         # product value received each month = recv - F&D part; approximate as recv - cash_fd

@@ -36,7 +36,7 @@ rep("""        for m in range(12):
                     tgt=A28[n][b][CHI0.get(c,2)]
                     for i,x in enumerate(ln): tgt[i]+=x*f
             A['dem'][m]+=dem[M];""")
-rep("            bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*0.7; A['cash_fd'][m]+=pu[m]*fd_u","            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*0.7; A['cash_fd'][m]+=pu[m]*fd_u")
+rep("            bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*1.0; A['cash_fd'][m]+=pu[m]*fd_u","            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*1.0; A['cash_fd'][m]+=pu[m]*fd_u")
 rep("""                A['cash_dep'][9+k]+=new28[k]*prod_u*0.3
                 if k==0: A['cash_bal'][11]+=new28[k]*prod_u*0.7""","""                A['cash_dep'][21+k]+=new28[k]*prod_u*0.3
                 if k==0: A['cash_bal'][23]+=new28[k]*prod_u*0.7""")
@@ -74,7 +74,7 @@ rep("""                if m>=12 and f:""","""                if m<12 and f:
                     tg=MON[n][b][CHI0.get(c,2)][m]
                     for i,x in enumerate(ln): tg[i]+=x*f
                 if m>=12 and f:""")
-rep("            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*0.7; A['cash_fd'][m]+=pu[m]*fd_u","            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*0.7; A['cash_fd'][m]+=pu[m]*fd_u; A['cash_fdl'][m]+=pu[m]*fd_u")
+rep("            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*1.0; A['cash_fd'][m]+=pu[m]*fd_u","            if m<12: bm=max(0,m-1); A['cash_po'][bm]+=pv[m]*1.0; A['cash_fd'][m]+=pu[m]*fd_u; A['cash_fdl'][m]+=pu[m]*fd_u")
 s=s.replace("print(n,'FY27'","json.dump({n:{b:[[[round(x) for x in mm] for mm in ch] for ch in v] for b,v in MON[n].items()} for n in SC} if True else 0,open('/tmp/w/data/monthly_ch.json','w')) if n==SC[0] else None\n    print(n,'FY27'",1)
 s=s.replace("{k:[round(x) for x in A[k]] for k in ['nr','pc3','cogs','dem','sal','rec','recv','newu','clo','inv','cash_po','cash_dep','cash_bal','cash_fd','pre','ar']}","{k:[round(x) for x in A[k]] for k in ['nr','pc3','cogs','dem','sal','rec','recv','newu','clo','inv','cash_po','cash_dep','cash_bal','cash_fd','cash_fdl','pre','ar']}",1)
 open('/tmp/w/src/ledger28.py','w').write(s)
