@@ -16,8 +16,8 @@ for x in I['items']:
         if not o or (abs(o['v'])<1 and abs(o['q'])<1): continue
         q=x['q']*sh;v=x['v']*sh;uc=x['v']/x['q'] if x['q'] else 0
         k=x['id']+'|'+r;dem=sum(L['sku'][k]['d']) if k in L['sku'] and 'd' in L['sku'][k] else 0
-        cv=min(q,dem)*uc if dem>0 else 0
-        R[r]={'q':round(q),'v':round(v),'a':[round(a*sh) for a in x['a']],'g':[round(g) for g in o['g']],'rg':[round(g) for g in o['rg']],'d':round(dem),'cv':round(cv)}
+        cv=x['cv']*sh  # risk at SKU level (total FY27 demand), allocated pro rata to stock by region
+        R[r]={'q':round(q),'v':round(v),'a':[round(a*sh) for a in x['a']],'g':[round(g) for g in o['g']],'rg':[round(g) for g in o['rg']],'d':round(x['d']*sh),'cv':round(cv)}
         sv=segv.setdefault(x['s'],{'E':0,'U':0});sv[r]+=v
     x['R']=R
 bsR={'E':{},'U':{}}
