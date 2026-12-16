@@ -110,7 +110,7 @@ const C={g:"#3F5A3C",g2:"#5E7B5A",sage:"#7E9A78",mint:"#B9CDB3",cream:"#C9BFAF",
 const FX=D.fx;
 const BN={};D.brands.forEach(b=>{BN[b[0]]=b[2];BN[b[0]+"|E"]=b[2];BN[b[0]+"|U"]=b[2];});
 const BZ=[["ALL","Amazon brands",["BOB","BUG","TRU","BUZ"]],["BAG","BAG",["BOB","BUG","TRU"]],["AMZ","AMZ Wellness (Buzz)",["BUZ"]],["BOB","Boba",["BOB"]],["BUG","Baby Uma",["BUG"]],["TRU","Trunki",["TRU"]]];
-const SC=[[0,"Budget"],[100,"Top 100"],[50,"Top 50"],[20,"Top 20"]];
+const SC=[[0,"Budget worst case"],[100,"Top 100"],[50,"Top 50"],[20,"Top 20"]];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const CHN=["Amazon","DTC","B2B","Not by channel"];
 const S={v:"sc",bz:"ALL",n:0,cu:"usd",q:"",rg:"",em:0,ee:"ALL"};
@@ -134,6 +134,7 @@ function agg27b(bs,N,cu){
   if(!N)for(const b of bs){const o=D.nb[b];o.ch.forEach((c,i)=>add(ch[i],c,f));add(ch[3],[0,...o.adj],f);o.m.forEach((x,i)=>{m[i][0]+=x[0]*f;m[i][1]+=x[1]*f;});}
   const t=z();ch.forEach(c=>add(t,c));return{ch,t,m,n};
 }
+const BEST=0.9/0.8;function aggBest(bs,cu){const a=agg27(bs,0,cu);const t=z();add(t,a.t,BEST);t[0]=a.t[0]*BEST;return{t};}
 function aggO(bs,cu){const f=cu===undefined?k27():(cu==="usd"?1:1/FX);const t=z();for(const b of bs)add(t,D.orig[b],f);return{t};}
 function agg26(bs,cu){
   cu=cu||S.cu;const t=z(),m=MN.map(()=>[0,0]),ch=[0,0,0];
@@ -164,18 +165,19 @@ const NOTES=[
  ["Tutti Bambini in entities","Tutti Bambini sold through ONC (Amazon EU) and BOB (Amazon US and wholesale US) as in the FY27 budget by legal entity (master budget v2), shown below PC3 in Entities; in the model cash as PC3 (no working capital). Costs paid in the entity (logistics, 3PL, opex) from the Downside."],
  ["Region","EU & UK = EU, UK and rest of Europe; US & Other = US, Canada, Australia and rest of world. Split by SKU, channel and month with the budget's regional mix; stock, purchases and working capital split by each SKU's budget units by region. Top N ranking stays by brand. FY26 actuals and opex are not split by region."],
  ["Original budget","Benchmark only: FY27 Budget as submitted (Consolidated 70), before the revenue cut and the Amazon fee rise."],
- ["Budget","All SKUs restocked. Budget after the revenue cut and with Amazon fees +5%."],
+ ["Budget best case","Same as Budget worst case with a 10% team cut instead of 20% (revenue = FY26 x NetSuite trend x 0.9; Trunki team cut only): all P&L lines to PC3 x 0.9/0.8 = x1.125; 3PL & Warehouse opex scales with net revenue. Static, no stock ledger. Top 100 / 50 / 20 are built on the worst case."],
+ ["Budget worst case","All SKUs restocked. Budget after the revenue cut and with Amazon fees +5%."],
  ["Amazon fulfilment fees","Amazon channel fulfilment fees (FBA fees and storage) 5% above the budget rate in all FY27 scenarios, for Amazon's annual fee rises."],
  ["Top 100 / 50 / 20","Top N SKUs by FY27 net revenue within each brand; only these are restocked from April. Other SKUs (tail) sell at the budget rate of sale from their existing stock and open POs until sold out; not restocked. No substitution of tail demand into top SKUs."],
  ["Listing impact","Top N only. Where a product family (variation) mixes top and tail SKUs, each month the top SKUs lose 50% of the share of family demand lost because tail SKUs are out of stock (lower conversion and ranking of the shared listing). Flows through sales, stock, purchases and cash."],
 ];
 // Opex Amazon brands FY27 (Beau, 15-dec, USD at NR 43,127,950). 3PL & Warehouse scales with net revenue; rest fixed.
-const OPX={nr0:43127950,ln:[["3PL & Warehouse",-716055,1],["Salaries",-1188000],["Professional & Consultancy",-50000],["Audit & Tax Compliance",-203467],["Other Non-allocated COGS",-125905],["Systems & Software",-138400],["Office",-40000],["Insurance",-302677],["New Product Development",0],["Travel & Entertainment",-6000],["Other Marketing",0],["Bank Charges",-27519],["Other Cost",-20000]],btl:[["Corporate Support",-60000]]};
+const OPX={nr0:43127950,ln:[["3PL & Warehouse",-716055,1],["Salaries",-1010000],["Professional & Consultancy",-50000],["Audit & Tax Compliance",-25000],["Other Non-allocated COGS",-125905],["Systems & Software",-138400],["Office",0],["Insurance",-100000],["New Product Development",0],["Travel & Entertainment",-6000],["Other Marketing",0],["Bank Charges",-27519],["Other Cost",0]],btl:[["Corporate Support",-60000]]};
 // Org structure Amazon brands (Joanna, 15-dec, USD per year). L3 = IC3 lead, L2 = IC2, VA = virtual assistant.
-const ORG=[["Commercial",[["Commercial IC3",90000,3],["Commercial IC2",67000,2],["Commercial IC2",67000,2],["Brand Manager VA",19000,1],["PPC Manager VA",19000,1],["PPC Manager VA",19000,1],["Brand Manager VA",19000,1]]],
- ["Supply Chain",[["Supply Chain IC3",90000,3],["Supply Chain IC2",67000,2],["Supply Chain VA",19000,1],["Inventory & Replenishment VA",19000,1],["Freight VA",19000,1]]],
+const ORG=[["Commercial",[["Commercial IC3",90000,3],["Commercial IC3",90000,3],["Brand Manager VA",19000,1],["PPC Manager VA",19000,1],["PPC Manager VA",19000,1],["Brand Manager VA",19000,1]]],
+ ["Supply Chain",[["Supply Chain IC3",90000,3],["Supply Chain VA",19000,1],["Inventory & Replenishment VA",19000,1],["Freight VA",19000,1]]],
  ["Sourcing, Quality & Compliance",[["Sourcing, Quality & Compliance Manager IC3 (China)",75000,3],["Sourcing VA",19000,1]]],
- ["Finance",[["Finance Manager IC3",90000,3],["Finance IC2",67000,2],["Finance VA",19000,1],["Finance VA",19000,1]]]];
+ ["Finance",[["Finance Manager IC3",90000,3],["Finance VA",19000,1],["Finance VA",19000,1]]]];
 const ORGT=ORG.reduce((a,c)=>a+c[1].reduce((b,r)=>b+r[1],0),0);
 function orgBlk(){const f=S.cu==="usd"?1:1/FX;const bg=["","#E4ECE1","#B9CDB3","#3F5A3C"],fg=["","#2A2D28","#2A2D28","#fff"];
   let h=`<div class="blk"><h3>Org structure</h3><div style="text-align:center;margin:4px 0 12px"><span style="display:inline-block;background:#6F7469;color:#fff;padding:10px 40px;border-radius:3px;font-weight:600">General Manager</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">`;
@@ -227,7 +229,7 @@ function plTable(cols,hl){
 
 function vSc(){
   const b=biz(),bs=b[2];const a26=agg26(bs);const sc=SC.map(s=>agg27(bs,s[0]));const bud=pl(sc[0].t);
-  const cols=[{n:"FY26 Actuals",p:pl(a26.t)},...sc.map((a,i)=>({n:"FY27 "+SC[i][1],p:pl(a.t),a})),{n:"FY27 Original budget",p:pl(aggO(bs).t)}];
+  const cols=[{n:"FY26 Actuals",p:pl(a26.t)},...sc.map((a,i)=>({n:"FY27 "+SC[i][1],p:pl(a.t),a})),{n:"FY27 Budget best case",p:pl(aggBest(bs).t)},{n:"FY27 Original budget",p:pl(aggO(bs).t)}];
   const hl=1+SC.findIndex(s=>s[0]===S.n);
   let h=`<h2>FY27 scenarios</h2><p class="per">${esc(b[1])}, ${sym()}k, top SKUs by FY27 net revenue within each brand; Top N also sells through existing stock of other SKUs</p>`;
   h+=`<div class="grid3"><div><h3>Net revenue and PC3</h3>${lg([{n:"Net revenue",c:C.g},{n:"PC3",c:C.gold}])}<svg class="chart" id="c1"></svg></div><div><h3>Retained vs budget</h3>`;
@@ -242,7 +244,7 @@ function vSc(){
     h+=`<tr class="sp"><td colspan="7"></td></tr>`;
     OPX.ln.forEach(([l],j)=>{h+=r_(l,e=>fk(e.ln[j][1]),"s");});
     h+=r_("Total opex",e=>fk(e.op),"t")+r_("EBITDA",e=>fk(e.g),"T")+r_("EBITDA %",(e,p)=>fp(p.nr?e.g/p.nr:0),"p");}
-  h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="s"><td>Units</td><td>-</td>${sc.map((a,i)=>`<td class="${i+1===hl?"sel":""}">${fn(a.t[0])}</td>`).join("")}</tr>`;
+  h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="s"><td>Units</td><td>-</td>${sc.map((a,i)=>`<td class="${i+1===hl?"sel":""}">${fn(a.t[0])}</td>`).join("")}<td>${fn(aggBest(bs).t[0])}</td><td>-</td></tr>`;
   h+=`<tr class="s"><td>SKUs</td><td>-</td>${sc.map((a,i)=>`<td class="${i+1===hl?"sel":""}">${a.n}</td>`).join("")}</tr>`;
   h+=`<tr class="s"><td>PC3, kept SKUs only</td><td>-</td>${SC.map((s_,i)=>`<td class="${i+1===hl?"sel":""}">${fk(pl(agg27b(bs,s_[0]).t).pc3)}</td>`).join("")}</tr>`;
   {const W=SC.map(s=>wcRows(lagg(bs,s[0])).dwc);h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="b"><td>Change in working capital</td><td></td>${W.map((d,i)=>`<td class="${i+1===hl?"sel":""}"></td>`).join("")}</tr>`;
@@ -543,13 +545,13 @@ async function excel(){
     const ws=sheet("Scenarios",C.g);title(ws,"FY27 scenarios to PC3",`${cur} thousands. FY26 = actuals Jan-Oct + forecast Nov-Dec. Top N = SKUs ranked by FY27 net revenue within each brand; Top N P&L includes sell-through of existing stock of other SKUs (Stock ledger).`);
     let r=4;
     for(const b of BZ.map(x=>[x[0],x[1]+rl(),RB(x[2])])){
-      const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),...sc.map(a=>pl(a.t)),pl(aggO(b[2]).t)];
+      const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),...sc.map(a=>pl(a.t)),pl(aggBest(b[2]).t),pl(aggO(b[2]).t)];
       ws.getCell(r,1).value=b[1];ws.getCell(r,1).font={name:"Georgia",size:12};r++;
-      hdr(ws,r,[cur+" k","FY26 Actuals",...SC.map(s=>"FY27 "+s[1]),"FY27 Original budget"]);r++;
+      hdr(ws,r,[cur+" k","FY26 Actuals",...SC.map(s=>"FY27 "+s[1]),"FY27 Budget best case","FY27 Original budget"]);r++;
       for(const [k,l,cl] of ROWS){const row=ws.getRow(r);setv(row,[l,...cols.map(p=>val(p,k))]);style(row,cl,[k.endsWith("%")?PCT:NUM]);r++;}
       if(b[0]==="ALL"&&!S.rg){const E=cols.map((p,i)=>i===cols.length-1?{ln:OPX.ln.map(()=>[0,null]),op:null,g:null}:ebitda(p,S.cu));const W_=(l,vals,cl,fm)=>{const rw=ws.getRow(r);setv(rw,[l,null,...vals.slice(1)]);style(rw,cl,[fm||NUM]);r++;};
         OPX.ln.forEach(([l],j)=>W_(l,E.map(e=>e.ln[j][1]),""));W_("Total opex",E.map(e=>e.op),"t");W_("EBITDA",E.map(e=>e.g),"T");W_("EBITDA %",E.map((e,i)=>e.g!==null&&cols[i].nr?e.g/cols[i].nr:null),"p",PCT);}
-      let row=ws.getRow(r);setv(row,["Units",null,...sc.map(a=>a.t[0])]);style(row,"",[INT]);r++;
+      let row=ws.getRow(r);setv(row,["Units",null,...sc.map(a=>a.t[0]),aggBest(b[2]).t[0]]);style(row,"",[INT]);r++;
       row=ws.getRow(r);setv(row,["SKUs",null,...sc.map(a=>a.n)]);style(row,"",[INT]);r++;
       row=ws.getRow(r);setv(row,["PC3, kept SKUs only",null,...SC.map(s_=>pl(agg27b(b[2],s_[0]).t).pc3)]);style(row,"",[NUM]);r++;
       {const W=SC.map(s=>wcRows(lagg(b[2],s[0])).dwc);QN.forEach((q,j)=>{const rw=ws.getRow(r);setv(rw,["Change in working capital "+q,null,...W.map(d=>d[j])]);style(rw,"",[NUM]);r++;});
@@ -667,27 +669,27 @@ async function excel(){
     wl.getColumn(4).width=22;wl.getColumn(5).width=40;wl.views=[{state:"frozen",ySplit:4,showGridLines:false}];wl.autoFilter={from:{row:4,column:1},to:{row:r-1,column:23}};
     /* Explorer content */
     title(ex,"Explorer",`${cur} thousands. Pick a business and a scenario; Budget from Products and Not by SKU, Top N from Products with stock.`);
-    ex.getCell("A4").value="Business";ex.getCell("B4").value="Amazon brands";ex.getCell("A5").value="Scenario";ex.getCell("B5").value="Budget";
+    ex.getCell("A4").value="Business";ex.getCell("B4").value="Amazon brands";ex.getCell("A5").value="Scenario";ex.getCell("B5").value="Budget worst case";
     ["B4","B5"].forEach(a=>{ex.getCell(a).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF4F0E9"}};ex.getCell(a).font={...font,bold:true};ex.getCell(a).border={bottom:{style:"thin",color:{argb:A(C.gold)}}};});
     ex.getCell("B4").dataValidation={type:"list",allowBlank:false,formulae:['"'+BZ.map(b=>b[1]).join(",")+'"']};
     ex.getCell("B5").dataValidation={type:"list",allowBlank:false,formulae:['"'+SC.map(s=>s[1]).join(",")+'"']};
     ex.getCell("A4").font=font;ex.getCell("A5").font=font;
     const P=(c)=>`Products!$${c}$5:$${c}$${pLast}`;
     const match=`((($B$4="Amazon brands")+(${P("A")}=$B$4)+(${P("B")}=$B$4))>0)`;
-    const keep=`(($B$5="Budget")+(${P("C")}<=IFERROR(VALUE(SUBSTITUTE($B$5,"Top ","")),100000))>0)`;
+    const keep=`(($B$5="Budget worst case")+(${P("C")}<=IFERROR(VALUE(SUBSTITUTE($B$5,"Top ","")),100000))>0)`;
     const nbm=`((($B$4="Amazon brands")+(\'Not by SKU\'!$A$5:$A$${nLast}=$B$4)+(\'Not by SKU\'!$B$5:$B$${nLast}=$B$4))>0)`;
     hdr(ex,7,[cur+" k","FY27"]);
     const XR=[["Net revenue","H"],["COGS","I"],["PC1","J"],["Commission","K"],["Fulfilment","L"],["FBA storage & other","M"],["PC2","N"],["Marketing","O"],["PC3","P"]];
     r=8;const at={};
     const Q=(c)=>`'Products with stock'!$${c}$5:$${c}$${qLast}`;
     const matchQ=`((($B$4="Amazon brands")+(${Q("B")}=$B$4)+(${Q("C")}=$B$4))>0)*(${Q("A")}=$B$5)`;
-    for(const [l,c] of XR){const fm=`IF($B$5="Budget",SUMPRODUCT(${match}*${P(c)})+SUMPRODUCT(${nbm}*'Not by SKU'!$${c}$5:$${c}$${nLast}),SUMPRODUCT(${matchQ}*${Q(c)}))`;
+    for(const [l,c] of XR){const fm=`IF($B$5="Budget worst case",SUMPRODUCT(${match}*${P(c)})+SUMPRODUCT(${nbm}*'Not by SKU'!$${c}$5:$${c}$${nLast}),SUMPRODUCT(${matchQ}*${Q(c)}))`;
       at[l]=r;const row=ex.getRow(r);row.getCell(1).value=l;row.getCell(2).value={formula:fm};style(row,["PC1","PC2","PC3"].includes(l)?"t":l==="Net revenue"?"b":"",[NUM]);r++;}
     ex.getCell(at["PC3"],1).font={...font,bold:true};
     const pr=(l,num)=>{const row=ex.getRow(r);row.getCell(1).value=l;row.getCell(2).value={formula:`IFERROR(B${at[num]}/B${at["Net revenue"]},0)`};style(row,"p",[PCT]);r++;};
     pr("PC1 %","PC1");pr("PC2 %","PC2");pr("PC3 %","PC3");
     const row=ex.getRow(r+1);row.getCell(1).value="SKUs";row.getCell(2).value={formula:`SUMPRODUCT(${match}*${keep}*(${P("C")}>0))`};style(row,"",[INT]);
-    const row2=ex.getRow(r+2);row2.getCell(1).value="Units";row2.getCell(2).value={formula:`IF($B$5="Budget",SUMPRODUCT(${match}*${P("G")}),SUMPRODUCT(${matchQ}*${Q("G")}))`};style(row2,"",[INT]);
+    const row2=ex.getRow(r+2);row2.getCell(1).value="Units";row2.getCell(2).value={formula:`IF($B$5="Budget worst case",SUMPRODUCT(${match}*${P("G")}),SUMPRODUCT(${matchQ}*${Q("G")}))`};style(row2,"",[INT]);
     ex.getColumn(1).width=24;ex.getColumn(2).width=18;
     const buf=await wb.xlsx.writeBuffer();
     await save(`Amazon Lite FY27 scenarios ${cur}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
