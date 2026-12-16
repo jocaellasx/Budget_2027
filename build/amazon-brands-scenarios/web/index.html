@@ -173,20 +173,20 @@ const NOTES=[
  ["Listing impact","Top N only. Where a product family (variation) mixes top and tail SKUs, each month the top SKUs lose 50% of the share of family demand lost because tail SKUs are out of stock (lower conversion and ranking of the shared listing). Flows through sales, stock, purchases and cash."],
 ];
 // Opex Amazon brands FY27 (Beau, 15-dec, USD at NR 43,127,950). 3PL & Warehouse scales with net revenue; rest fixed.
-const OPX={nr0:43127950,ln:[["3PL & Warehouse",-716055,1],["Salaries",-1010000],["Professional & Consultancy",-50000],["Audit & Tax Compliance",-25000],["Other Non-allocated COGS",-125905],["Systems & Software",-138400],["Office",0],["Insurance",-100000],["New Product Development",0],["Travel & Entertainment",-6000],["Other Marketing",0],["Bank Charges",-27519],["Other Cost",0]],btl:[["Corporate Support",-60000]]};
+const OPX={nr0:43127950,ln:[["3PL & Warehouse",-716055,1],["Salaries",-825000],["Professional & Consultancy",-50000],["Audit & Tax Compliance",-25000],["Other Non-allocated COGS",-125905],["Systems & Software",-138400],["Office",0],["Insurance",-100000],["New Product Development",0],["Travel & Entertainment",-6000],["Other Marketing",0],["Bank Charges",-27519],["Other Cost",0]],btl:[["Corporate Support",-60000]]};
 // Org structure Amazon brands (Joanna, 15-dec, USD per year). L3 = IC3 lead, L2 = IC2, VA = virtual assistant.
 const ORG=[["Commercial",[["Commercial IC3",90000,3],["Commercial IC3",90000,3],["Brand Manager VA",19000,1],["PPC Manager VA",19000,1],["PPC Manager VA",19000,1],["Brand Manager VA",19000,1]]],
  ["Supply Chain",[["Supply Chain IC3",90000,3],["Supply Chain VA",19000,1],["Inventory & Replenishment VA",19000,1],["Freight VA",19000,1]]],
  ["Sourcing, Quality & Compliance",[["Sourcing, Quality & Compliance Manager IC3 (China)",75000,3],["Sourcing VA",19000,1]]],
  ["Finance",[["Finance Manager IC3",90000,3],["Finance VA",19000,1],["Finance VA",19000,1]]]];
-const ORGT=ORG.reduce((a,c)=>a+c[1].reduce((b,r)=>b+r[1],0),0);
+const GM=200000;const ORGT=ORG.reduce((a,c)=>a+c[1].reduce((b,r)=>b+r[1],0),0);
 function orgBlk(){const f=S.cu==="usd"?1:1/FX;const bg=["","#E4ECE1","#B9CDB3","#3F5A3C"],fg=["","#2A2D28","#2A2D28","#fff"];
   let h=`<div class="blk"><h3>Org structure</h3><div style="text-align:center;margin:4px 0 12px"><span style="display:inline-block;background:#6F7469;color:#fff;padding:10px 40px;border-radius:3px;font-weight:600">General Manager</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">`;
   for(const [fn_,rs] of ORG){const t=rs.reduce((a,r)=>a+r[1],0);h+=`<div>`;
     for(const [n,v,l] of rs)h+=`<div style="background:${bg[l]};color:${fg[l]};padding:9px 10px;margin-bottom:6px;border-radius:3px;display:flex;justify-content:space-between;gap:8px;${l===3?"font-weight:600":""}"><span>${esc(n)}</span><span>${fk(v*f)}</span></div>`;
     h+=`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding:6px 10px;font-weight:600"><span>${esc(fn_)}, ${rs.length} roles</span><span>${fk(t*f)}</span></div></div>`;}
   const nR=ORG.reduce((a,c)=>a+c[1].length,0),sal=-OPX.ln.find(x=>x[0]==="Salaries")[1];
-  h+=`</div><div class="tw" style="margin-top:12px"><table><tbody><tr><td>Org structure, ${nR} roles excl. General Manager</td><td>${fk(ORGT*f)}</td></tr><tr><td>Salaries in opex</td><td>${fk(sal*f)}</td></tr><tr class="t"><td>Difference: General Manager and other people costs</td><td>${fk((sal-ORGT)*f)}</td></tr></tbody></table></div></div>`;
+  h+=`</div><div class="tw" style="margin-top:12px"><table><tbody><tr><td>Org structure, ${nR} roles</td><td>${fk(ORGT*f)}</td></tr><tr><td>General Manager</td><td>${fk(GM*f)}</td></tr><tr class="t"><td>Salaries in opex</td><td>${fk(sal*f)}</td></tr></tbody></table></div></div>`;
   return h;}
 function ebitda(p,cu){const f=(cu||S.cu)==="usd"?1:1/FX;const nrU=p.nr/f;
   const ln=OPX.ln.map(([l,v,sc])=>[l,(sc?v*nrU/OPX.nr0:v)*f]);const op=ln.reduce((a,x)=>a+x[1],0);const g=p.pc3+op;
@@ -604,8 +604,8 @@ async function excel(){
     /* FY26 monthly */
     {const wo=sheet("Org structure",C.mint);title(wo,"Org structure","Amazon brands, USD per year");let rr=4;setv(wo.getRow(rr),["Function","Role","Level","USD"]);wo.getRow(rr).font={...font,bold:true};rr++;
       for(const [fn_,rs] of ORG){for(const [n,v,l] of rs){setv(wo.getRow(rr),[fn_,n,l===3?"IC3":l===2?"IC2":"VA",v]);rr++;}const row=wo.getRow(rr);setv(row,["Total "+fn_,"","",rs.reduce((a,r)=>a+r[1],0)]);row.font={...font,bold:true};rr++;}
-      rr++;setv(wo.getRow(rr++),["General Manager","not costed","",""]);setv(wo.getRow(rr),["Total org structure","","",ORGT]);wo.getRow(rr).font={...font,bold:true};rr++;
-      const sal=-OPX.ln.find(x=>x[0]==="Salaries")[1];setv(wo.getRow(rr++),["Salaries in opex","","",sal]);setv(wo.getRow(rr),["Difference: General Manager and other people costs","","",sal-ORGT]);wo.getRow(rr).font={...font,bold:true};
+      rr++;setv(wo.getRow(rr++),["General Manager","","",GM]);setv(wo.getRow(rr),["Total org structure","","",ORGT+GM]);wo.getRow(rr).font={...font,bold:true};rr++;
+      const sal=-OPX.ln.find(x=>x[0]==="Salaries")[1];setv(wo.getRow(rr++),["Salaries in opex","","",sal]);setv(wo.getRow(rr),["Difference","","",sal-ORGT-GM]);wo.getRow(rr).font={...font,bold:true};
       wo.getColumn(4).numFmt="#,##0";wo.getColumn(1).width=34;wo.getColumn(2).width=48;wo.getColumn(3).width=8;wo.getColumn(4).width=12;}
     {const wn2=sheet("Notes",C.mint);title(wn2,"Notes","Assumptions by scenario");let rr=4;for(const n of NOTES){const row=wn2.getRow(rr);setv(row,n);row.getCell(1).font={...font,bold:true};row.getCell(2).font=font;row.getCell(2).alignment={wrapText:true,vertical:"top"};row.getCell(1).alignment={vertical:"top"};rr++;}wn2.getColumn(1).width=22;wn2.getColumn(2).width=110;}
     {const we=sheet("Entities",C.g2);const x=entData(S.n,S.cu);title(we,"Entities: P&L and cash flow by entity vs Downside",`${cur} thousands, FY27 ${snm(S.n)}, ${S.rg?RGN[S.rg]+" (Downside and opex only for all regions)":"all regions"}. ONC = Baby Uma + Trunki, KGP = Buzz, BOB = Boba. Downside = Heroes cash flow, week of 14-Dec-26, Nexxus off, 2027.`);let rr=4;
