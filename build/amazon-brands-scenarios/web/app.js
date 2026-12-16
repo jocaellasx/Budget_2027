@@ -12,7 +12,7 @@ const S={v:"sc",bz:"ALL",n:0,cu:"usd",q:"",rg:"",em:0,ee:"ALL"};
 const RGN={"":"","E":"EU & UK","U":"US & Other"};
 const RB=bs=>S.rg?bs.map(b=>b+"|"+S.rg):bs;
 const rl=()=>S.rg?", "+RGN[S.rg]:"";
-try{const h=location.hash.slice(1);if(["sc","yy","ch","pr","wc","sl","f8","en"].includes(h))S.v=h;}catch(e){}
+try{const h=location.hash.slice(1);if(["sc","yy","ch","pr","wc","sl","f8","en","iv"].includes(h))S.v=h;}catch(e){}
 const biz=()=>{const b=BZ.find(b=>b[0]===S.bz);return[b[0],b[1]+rl(),RB(b[2])];};
 const snm=n=>SC.find(s=>s[0]===n)[1];
 const sym=()=>S.cu==="usd"?"$":"£";
@@ -52,6 +52,7 @@ function splitN(bs,N,cu){
   return{k,t,nk,nt,k0};
 }
 const NOTES=[
+ ["Inventory","Physical stock at 30-Nov-26 by business segment (item brand, not legal entity): NetSuite on hand 16-Dec less December receipts plus December invoiced units, valued at NetSuite average cost and calibrated by segment to the Oct-26 stock position. Aging by FIFO against PO receipts and builds. Stock at risk = stock above 12 months of FY27 worst case demand plus stock with no FY27 demand. In transit, deposits, pending Amazon and provision from the 30-Nov balance sheet (provision Oct-26 journals): KGP = Buzz, BOB = Boba; ONC split by open POs (in transit, deposits) and by its stock (rest); ONC balances for other segments left out."],
  ["All scenarios","FY27 Budget from Consolidated (70), split to SKU by Granular Output units; unit economics per unit as budget. Opening stock = NetSuite on hand 15-Dec less 16-31 Dec sales. Open NetSuite POs (raised from Jun-26, due from 15-Dec-26) arrive in Q1 by due date, paid in full 1 month before arrival (no supplier prepayments on them in NetSuite); overdue open POs (due before 15-Dec) ignored. Opening supplier prepayments = 0 (NetSuite). New POs from April to keep 4 months of cover. Payments: 30% deposit 3 months before arrival, 70% 1 month before, freight & duty on arrival. DSO Amazon 14, DTC 3, B2B 50 days."],
  ["Revenue cut","All FY27 scenarios start from FY26 net revenue x 2026 trend (NetSuite May-Oct yoy) less 20% for the reduced team: vs budget Boba -26%, Baby Uma -22%, Buzz -36%; Trunki budget -20% (team only, business model changed). Units and all variable costs to PC3 move with revenue."],
  ["Opex","Amazon brands view only. FY27 opex from Beau (USD): 3PL & Warehouse 716k at 43.1m net revenue, scaled with revenue; all other opex fixed (2.10m), same in every scenario. Below the line items (corporate support, severance, incentives) excluded."],
@@ -399,12 +400,57 @@ function vSl(){
   const qi=$("q");qi.addEventListener("input",()=>{S.q=qi.value;const pos=qi.selectionStart;vSl();const e=$("q");e.focus();try{e.setSelectionRange(pos,pos);}catch(x){}});
 }
 
+/* ---- Inventory (Joanna 16-dec): physical stock at 30-Nov-26 by business segment, aging, location, in transit, deposits ---- */
+const IV=D.INV;const AGE=["0-3 months","3-6 months","6-12 months","12-24 months","Over 24 months"];
+const ivF=()=>S.cu==="usd"?1:1/FX;
+const ivSeg=()=>{const b=BZ.find(b=>b[0]===S.bz);return b[2];};
+function ivAgg(segs,N){const f=ivF();const o={};
+  for(const s of segs){const it=IV.items.filter(x=>x.s===s);const t={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:it.length};
+    for(const x of it){t.v+=x.v*f;t.q+=x.q;x.a.forEach((v,i)=>t.a[i]+=v*f);x.g.forEach((v,i)=>t.g[i]+=v*f);x.rg.forEach((v,i)=>t.rg[i]+=v*f);
+      if(x.d>0){t.cv+=x.cv*f;t.ex+=(x.v-x.cv)*f;}else t.nd+=x.v*f;if(N&&!(x.r>0&&x.r<=N))t.out+=x.v*f;}
+    const b=IV.bs[s];["ext","dep","tr","pa","prov"].forEach(k=>t[k]=b[k]*f);o[s]=t;}
+  if(segs.length>1){const T={v:0,q:0,a:[0,0,0,0,0],g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),cv:0,ex:0,nd:0,out:0,n:0,ext:0,dep:0,tr:0,pa:0,prov:0};
+    for(const s of segs){const x=o[s];for(const k of Object.keys(T)){if(Array.isArray(T[k]))x[k].forEach((v,i)=>T[k][i]+=v);else T[k]+=x[k];}}o.T=T;}
+  return o;}
+const ivCols=segs=>segs.length>1?[...segs.map(s=>[s,BN[s]]),["T","Total"]]:[[segs[0],BN[segs[0]]]];
+function ivRisk(N){const f=ivF();const segs=ivSeg();
+  return IV.items.filter(x=>segs.includes(x.s)).map(x=>{const ex=x.d>0?x.v-x.cv:x.v;const gi=x.g.indexOf(Math.max(...x.g));
+    return{...x,risk:ex*f,vv:x.v*f,old:(x.a[3]+x.a[4])*f,mc:x.d>0?x.q/(x.d/12):null,loc:IV.gr[gi],out:N&&!(x.r>0&&x.r<=N)};}).filter(x=>x.risk>0.5).sort((a,b)=>b.risk-a.risk);}
+function vIv(){
+  const segs=ivSeg();const N=S.n;const o=ivAgg(segs,N);const cols=ivCols(segs);const K=cols[cols.length-1][0];const T=o[K];const bz=BZ.find(b=>b[0]===S.bz);
+  let h=`<h2>Inventory</h2><p class="per">${esc(bz[1])}, ${sym()}k, physical stock at ${IV.asof} by business segment, all regions, NetSuite</p>`;
+  const th=`<thead><tr><th>${sym()}k</th>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead>`;
+  const row=(l,fn,cl,fmt)=>`<tr class="${cl||""}"><td>${l}</td>${cols.map(c=>`<td>${(fmt||fk)(fn(o[c[0]]))}</td>`).join("")}</tr>`;
+  h+=`<div class="grid2"><div class="blk"><h3>Inventory position</h3><div class="tw"><table>${th}<tbody>`;
+  h+=row("Physical stock",x=>x.v,"b")+row("External inventory in transit",x=>x.ext)+row("Supplier deposits",x=>x.dep)+row("Inventory and deposits",x=>x.v+x.ext+x.dep,"T");
+  h+=`<tr class="sp"><td colspan="${cols.length+1}"></td></tr>`+row("Internal transfers in transit",x=>x.tr,"s")+row("Pending Amazon receipt",x=>x.pa,"s")+row("Obsolescence provision in the books",x=>x.prov,"s")+row("Physical stock net of provision",x=>x.v+x.prov,"t");
+  h+=`</tbody></table></div></div>`;
+  h+=`<div class="blk"><h3>Stock at risk vs FY27 demand</h3><div class="tw"><table>${th}<tbody>`;
+  h+=row("Covered by FY27 demand",x=>x.cv)+row("Excess over 12 months of FY27 demand",x=>x.ex)+row("No FY27 demand",x=>x.nd)+row("Physical stock",x=>x.v,"T")+row("Stock at risk",x=>x.ex+x.nd,"t")+row("Stock at risk %",x=>x.v?(x.ex+x.nd)/x.v:0,"p",fp);
+  h+=row("Older than 12 months",x=>x.a[3]+x.a[4],"s")+row("Older than 12 months %",x=>x.v?(x.a[3]+x.a[4])/x.v:0,"p",fp);
+  if(N)h+=row(`Stock of SKUs outside ${esc(snm(N))}`,x=>x.out,"s")+row(`Outside ${esc(snm(N))} %`,x=>x.v?x.out/x.v:0,"p",fp);
+  h+=`</tbody></table></div></div></div>`;
+  h+=`<div class="grid2"><div><h3>Aging</h3>${lg([{n:"Physical stock",c:C.g}])}<svg class="chart" id="c1"></svg></div><div><h3>Location</h3>${lg([{n:"Physical stock",c:C.gold}])}<svg class="chart" id="c2"></svg></div></div>`;
+  h+=`<div class="grid2"><div class="blk"><h3>Aging by segment</h3><div class="tw"><table>${th}<tbody>`;
+  AGE.forEach((a,i)=>{h+=row(a,x=>x.a[i],i>=3?"s":"");});h+=row("Physical stock",x=>x.v,"T")+row("Older than 12 months %",x=>x.v?(x.a[3]+x.a[4])/x.v:0,"p",fp);
+  h+=`</tbody></table></div></div><div class="blk"><h3>Location by segment</h3><div class="tw"><table>${th}<tbody>`;
+  IV.gr.forEach((g,i)=>{h+=row(g,x=>x.g[i],g==="Blocked stock"?"s":"");});h+=row("Physical stock",x=>x.v,"T");
+  h+=`<tr class="sp"><td colspan="${cols.length+1}"></td></tr>`;IV.rgn.forEach((g,i)=>{h+=row(g,x=>x.rg[i],"s");});
+  h+=`</tbody></table></div></div></div>`;
+  const R=ivRisk(N).slice(0,25);
+  h+=`<div class="blk"><h3>SKUs with the most stock at risk</h3><div class="tw"><table><thead><tr><th>SKU</th><th style="text-align:left">Description</th><th>Segment</th><th>Units</th><th>Physical stock</th><th>Older than 12 months</th><th>FY27 demand units</th><th>Months of cover</th><th>Stock at risk</th><th>Main location</th><th>Last receipt</th>${N?`<th>${esc(snm(N))}</th>`:""}</tr></thead><tbody>`;
+  for(const x of R)h+=`<tr><td>${esc(x.id)}</td><td style="text-align:left">${esc(x.n.slice(0,44))}</td><td>${esc(BN[x.s])}</td><td>${fn(x.q)}</td><td>${fk(x.vv)}</td><td>${fk(x.old)}</td><td>${fn(x.d)}</td><td>${x.mc===null?"-":x.mc>99?"99+":x.mc.toFixed(1)}</td><td>${fk(x.risk)}</td><td>${esc(x.loc)}</td><td>${esc(x.lr)}</td>${N?`<td>${x.out?"Out":"Kept"}</td>`:""}</tr>`;
+  h+=`</tbody></table></div></div>`;
+  $("main").innerHTML=h;
+  draws=[()=>bars("c1",AGE.map(a=>a.replace(" months","m").replace("Over 24m","24m+")),[{c:C.g,v:T.a}],{h:250}),()=>bars("c2",IV.gr.map(g=>g.replace(", China","")),[{c:C.gold,v:T.g}],{h:250})];
+}
+
 function render(){
   document.querySelectorAll("#vw button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S.v));
   document.querySelectorAll("#sn button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===S.n));
   document.querySelectorAll("#cu button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S.cu));
   $("sub").textContent=`FY27 Budget vs FY26 Actuals, ${S.cu.toUpperCase()}`;
-  ({sc:vSc,yy:vYy,ch:vCh,pr:vPr,wc:vWc,sl:vSl,f8:vF8,en:vEn})[S.v]();draws.forEach(f=>f());
+  ({sc:vSc,yy:vYy,ch:vCh,pr:vPr,wc:vWc,sl:vSl,f8:vF8,en:vEn,iv:vIv})[S.v]();draws.forEach(f=>f());
 }
 $("bz").innerHTML=BZ.map(b=>`<option value="${b[0]}">${esc(b[1])}</option>`).join("");
 $("bz").addEventListener("change",e=>{S.bz=e.target.value;render();});
@@ -412,7 +458,7 @@ $("vw").addEventListener("click",e=>{const v=e.target.closest("button");if(!v)re
 $("rg").addEventListener("change",e=>{S.rg=e.target.value;render();});
 $("sn").addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.n=+v.dataset.v;render();});
 $("cu").addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.cu=v.dataset.v;render();});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["sc","yy","ch","pr","wc","sl"].includes(h)&&h!==S.v){S.v=h;render();}});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["sc","yy","ch","pr","wc","sl","f8","en","iv"].includes(h)&&h!==S.v){S.v=h;render();}});
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>draws.forEach(f=>f()),120);});ro.observe($("main"));
 render();
 
@@ -586,6 +632,26 @@ async function excel(){
     const row=ex.getRow(r+1);row.getCell(1).value="SKUs";row.getCell(2).value={formula:`SUMPRODUCT(${match}*${keep}*(${P("C")}>0))`};style(row,"",[INT]);
     const row2=ex.getRow(r+2);row2.getCell(1).value="Units";row2.getCell(2).value={formula:`IF($B$5="Budget worst case",SUMPRODUCT(${match}*${P("G")}),SUMPRODUCT(${matchQ}*${Q("G")}))`};style(row2,"",[INT]);
     ex.getColumn(1).width=24;ex.getColumn(2).width=18;
+    {const wi=sheet("Inventory",C.sage);const segs=["BOB","BUG","TRU","BUZ"];const o=ivAgg(segs,S.n);const cols=ivCols(segs);
+      title(wi,"Inventory at "+IV.asof+" by business segment",`${cur} thousands. Physical stock from NetSuite at ${IV.asof} (on hand 16-Dec rolled back), all regions. In transit, deposits and provision from the 30-Nov balance sheet.`);let rr=4;
+      const W=(l,fn,cl,fm)=>{const row=wi.getRow(rr);setv(row,[l,...cols.map(c=>fn(o[c[0]]))]);style(row,cl||"",[fm||NUM]);rr++;};
+      const H=t=>{wi.getCell(rr,1).value=t;wi.getCell(rr,1).font={name:"Georgia",size:12};rr++;hdr(wi,rr,[cur+" k",...cols.map(c=>c[1])]);rr++;};
+      H("Inventory position");W("Physical stock",x=>x.v,"b");W("External inventory in transit",x=>x.ext);W("Supplier deposits",x=>x.dep);W("Inventory and deposits",x=>x.v+x.ext+x.dep,"T");
+      W("Internal transfers in transit",x=>x.tr);W("Pending Amazon receipt",x=>x.pa);W("Obsolescence provision in the books",x=>x.prov);W("Physical stock net of provision",x=>x.v+x.prov,"t");rr++;
+      H("Stock at risk vs FY27 demand");W("Covered by FY27 demand",x=>x.cv);W("Excess over 12 months of FY27 demand",x=>x.ex);W("No FY27 demand",x=>x.nd);W("Physical stock",x=>x.v,"T");W("Stock at risk",x=>x.ex+x.nd,"t");W("Stock at risk %",x=>x.v?(x.ex+x.nd)/x.v:0,"p",PCT);
+      if(S.n){W("Stock of SKUs outside "+snm(S.n),x=>x.out);}rr++;
+      H("Aging");AGE.forEach((a_,i)=>W(a_,x=>x.a[i]));W("Physical stock",x=>x.v,"T");W("Older than 12 months %",x=>x.v?(x.a[3]+x.a[4])/x.v:0,"p",PCT);rr++;
+      H("Location");IV.gr.forEach((g,i)=>W(g,x=>x.g[i]));W("Physical stock",x=>x.v,"T");IV.rgn.forEach((g,i)=>W(g,x=>x.rg[i]));
+      wi.getColumn(1).width=40;for(let i=2;i<=6;i++)wi.getColumn(i).width=14;}
+    {const wk=sheet("Inventory by SKU",C.mint);const f=ivF();title(wk,"Inventory by SKU at "+IV.asof,`${cur}. Physical stock by business segment; aging by FIFO on receipts; FY27 demand = worst case budget units; rank = FY27 net revenue rank within brand.`);let rr=4;
+      hdr(wk,rr,["SKU","Description","Segment","Units",cur+" stock",...AGE,...IV.gr,...IV.rgn,"FY27 demand units","Months of cover","Covered by FY27 demand","Stock at risk","FY27 rank","Last receipt"]);rr++;
+      for(const x of IV.items){const row=wk.getRow(rr);setv(row,[x.id,x.n,BN[x.s],x.q,x.v*f,...x.a.map(v=>v*f),...x.g.map(v=>v*f),...x.rg.map(v=>v*f),x.d,x.d>0?x.q/(x.d/12):null,x.cv*f,(x.d>0?x.v-x.cv:x.v)*f,x.r||null,x.lr]);
+        row.eachCell((c,i)=>{c.font=font;if(i>=4&&i<=23)c.numFmt=INT;if(i===24)c.numFmt='0.0;(0.0);"-"';if(i>=25&&i<=26)c.numFmt=INT;});rr++;}
+      wk.getColumn(1).width=22;wk.getColumn(2).width=40;for(let i=3;i<=28;i++)wk.getColumn(i).width=13;wk.views=[{showGridLines:false,state:"frozen",xSplit:1,ySplit:4}];wk.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:28}};}
+    {const wl=sheet("Inventory by location",C.mint);const f=ivF();title(wl,"Inventory by NetSuite location at "+IV.asof,`${cur}. Business segment by item.`);let rr=4;
+      hdr(wl,rr,["Segment","Location","Location group","Region","SKU","Units",cur+" stock"]);rr++;
+      for(const x of IV.locs){const row=wl.getRow(rr);setv(row,[BN[x[0]],x[1],x[2],x[3],x[4],x[5],x[6]*f]);row.eachCell((c,i)=>{c.font=font;if(i>=6)c.numFmt=INT;});rr++;}
+      wl.getColumn(1).width=12;wl.getColumn(2).width=40;wl.getColumn(3).width=18;wl.getColumn(4).width=14;wl.getColumn(5).width=22;wl.getColumn(6).width=10;wl.getColumn(7).width=12;wl.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:7}};}
     const buf=await wb.xlsx.writeBuffer();
     await save(`Amazon Lite FY27 scenarios ${cur}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   }catch(e){toast("Excel could not be prepared");}
