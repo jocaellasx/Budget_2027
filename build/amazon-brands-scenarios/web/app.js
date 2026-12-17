@@ -8,7 +8,7 @@ const BZ=[["ALL","Amazon brands",["BOB","BUG","TRU","BUZ"]],["BAG","BAG",["BOB",
 const SC=[[0,"Budget worst case"],[100,"Top 100"],[50,"Top 50"],[20,"Top 20"]];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const CHN=["Amazon","DTC","B2B","Not by channel"];
-const S={v:"sc",bz:"ALL",n:0,cu:"usd",q:"",rg:"",em:0,ee:"ALL",ia:0};
+const S={v:"sc",bz:"ALL",n:0,cu:"usd",q:"",rg:"",em:0,ee:"ALL",ia:0,ivs:""};
 const RGN={"":"","E":"EU & UK","U":"US & Other"};
 const RB=bs=>S.rg?bs.map(b=>b+"|"+S.rg):bs;
 const rl=()=>S.rg?", "+RGN[S.rg]:"";
@@ -432,9 +432,11 @@ function ivRisk(N){const f=ivF();const segs=ivSeg();
   return ivItems().filter(x=>segs.includes(x.s)).map(x=>{const ex=x.d>0?x.v-x.cv:x.v;const gi=x.g.indexOf(Math.max(...x.g));
     const L=IV.locs.filter(l=>l[4]===x.id&&(!S.rg||lrg(l[3])===S.rg)).sort((a,b)=>b[6]-a[6]);const X=IVI[x.id];const rk=X.d>0?X.v-X.cv:X.v;const rr=r=>X.v?rk*(((X.R||{})[r]||{}).v||0)/X.v*f:0;
     return{...x,risk:ex*f,vv:x.v*f,old:(x.a[3]+x.a[4])*f,mc:x.d>0?x.q/(x.d/12):null,loc:IV.gr[gi],wh:L.length?L[0][1]+(L.length>1?` (+${L.length-1})`:""):"-",rE:rr("E"),rU:rr("U"),out:N&&!(x.r>0&&x.r<=N)};}).filter(x=>x.risk>0.5).sort((a,b)=>b.risk-a.risk);}
+const IA=[["All",0],["Over 3 months",1],["Over 6 months",2],["Over 12 months",3],["Over 24 months",4]];
 function vIv(){
   const segs=ivSeg();const N=S.n;const o=ivAgg(segs,N);const cols=ivCols(segs);const K=cols[cols.length-1][0];const T=o[K];const bz=BZ.find(b=>b[0]===S.bz);
   let h=`<h2>Inventory</h2><p class="per">${esc(bz[1])}, ${sym()}k, physical stock at ${IV.asof} by business segment, ${S.rg?esc(RGN[S.rg])+" by stock location (China in US & Other; in transit, deposits and provision split by each segment's stock)":"all regions"}, NetSuite</p>`;
+  h+=`<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="font-size:12px;color:#6F7469">Age</span><div class="seg" id="ia" style="margin:0">${IA.map(a=>`<button data-v="${a[1]}" aria-pressed="${S.ia===a[1]}">${a[0]}</button>`).join("")}</div></div>`;
   const th=`<thead><tr><th>${sym()}k</th>${cols.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead>`;
   const row=(l,fn,cl,fmt)=>`<tr class="${cl||""}"><td>${l}</td>${cols.map(c=>`<td>${(fmt||fk)(fn(o[c[0]]))}</td>`).join("")}</tr>`;
   h+=`<div class="grid2"><div class="blk"><h3>Inventory position</h3><div class="tw"><table>${th}<tbody>`;
@@ -449,37 +451,31 @@ function vIv(){
   h+=`<div class="grid2"><div><h3>Aging</h3>${lg([{n:"Physical stock",c:C.g}])}<svg class="chart" id="c1"></svg></div><div><h3>Location</h3>${lg([{n:"Physical stock",c:C.gold}])}<svg class="chart" id="c2"></svg></div></div>`;
   h+=`<div class="grid2"><div class="blk"><h3>Aging by segment</h3><div class="tw"><table>${th}<tbody>`;
   AGE.forEach((a,i)=>{h+=row(a,x=>x.a[i],i>=3?"s":"");});h+=row("Physical stock",x=>x.v,"T")+row("Older than 12 months %",x=>x.v?(x.a[3]+x.a[4])/x.v:0,"p",fp);
-  const IA=[["All",0],["Over 3 months",1],["Over 6 months",2],["Over 12 months",3],["Over 24 months",4]];
   const LG={};{const f=ivF();for(const c of cols){const sg=c[0]==="T"?segs:[c[0]];const o_={g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),v:0,all:0};
     for(const x of ivItems().filter(x=>sg.includes(x.s))){const sh=x.v?x.a.slice(S.ia).reduce((a,b)=>a+b,0)/x.v:0;o_.v+=x.v*sh*f;o_.all+=x.v*f;x.g.forEach((v,i)=>o_.g[i]+=v*sh*f);x.rg.forEach((v,i)=>o_.rg[i]+=v*sh*f);}LG[c[0]]=o_;}}
   const rowL=(l,fn,cl,fmt)=>`<tr class="${cl||""}"><td>${l}</td>${cols.map(c=>`<td>${(fmt||fk)(fn(LG[c[0]]))}</td>`).join("")}</tr>`;
-  h+=`</tbody></table></div></div><div class="blk"><h3>Location by segment${S.ia?", stock "+esc(IA[S.ia][0].toLowerCase()):""}</h3><div class="seg" id="ia" style="margin:2px 0 10px">${IA.map(a=>`<button data-v="${a[1]}" aria-pressed="${S.ia===a[1]}">${a[0]}</button>`).join("")}</div><div class="tw"><table>${th}<tbody>`;
+  h+=`</tbody></table></div></div><div class="blk"><h3>Location by segment${S.ia?", stock "+esc(IA[S.ia][0].toLowerCase()):""}</h3><div class="tw"><table>${th}<tbody>`;
   IV.gr.forEach((g,i)=>{h+=rowL(g,x=>x.g[i],g==="Blocked stock"?"s":"");});h+=rowL(S.ia?"Total "+IA[S.ia][0].toLowerCase():"Physical stock",x=>x.v,"T");
   if(S.ia)h+=rowL("% of physical stock",x=>x.all?x.v/x.all:0,"p",fp);
   h+=`<tr class="sp"><td colspan="${cols.length+1}"></td></tr>`;IV.rgn.forEach((g,i)=>{h+=rowL(g,x=>x.rg[i],"s");});
   h+=`</tbody></table></div></div></div>`;
+  {const f=ivF();const AL=IA[S.ia][0];const sgs=S.ivs&&segs.includes(S.ivs)?[S.ivs]:segs;
+   const its=ivItems().filter(x=>sgs.includes(x.s)).map(x=>{const sel=x.a.slice(S.ia).reduce((p,q)=>p+q,0)*f;const risk=(x.d>0?x.v-x.cv:x.v)*f;return{...x,vv:x.v*f,sel,o12:(x.a[3]+x.a[4])*f,o24:x.a[4]*f,risk,mc:x.d>0?x.q/(x.d/12):null};});
+   const G={};for(const x of its){const k=x.s+"|"+(x.vr||"Not in FY27 budget");const g=G[k]||(G[k]={k,s:x.s,vr:x.vr||"Not in FY27 budget",q:0,vv:0,sel:0,o12:0,o24:0,risk:0,it:[]});g.q+=x.q;g.vv+=x.vv;g.sel+=x.sel;g.o12+=x.o12;g.o24+=x.o24;g.risk+=x.risk;g.it.push(x);}
+   const GL=Object.values(G).filter(g=>g.sel>0.5).sort((p,q)=>q.sel-p.sel);const tot=GL.reduce((t,g)=>{for(const k of ["q","vv","sel","o12","o24","risk"])t[k]+=g[k];return t;},{q:0,vv:0,sel:0,o12:0,o24:0,risk:0});
+   const td=o=>`<td>${fn(o.q)}</td><td>${fk(o.vv)}</td>${S.ia?`<td>${fk(o.sel)}</td><td>${fp(o.vv?o.sel/o.vv:0)}</td>`:""}<td>${fk(o.o12)}</td><td>${fk(o.o24)}</td><td>${fk(o.risk)}</td>`;
+   h+=`<div class="blk"><h3>Stock by variation${S.ia?", "+esc(AL.toLowerCase()):""}</h3>`;
+   if(segs.length>1)h+=`<div class="seg" id="ivs" style="margin:2px 0 10px"><button data-v="" aria-pressed="${!S.ivs||!segs.includes(S.ivs)}">All segments</button>${segs.map(x=>`<button data-v="${x}" aria-pressed="${S.ivs===x}">${esc(BN[x])}</button>`).join("")}</div>`;
+   h+=`<div class="tw"><table id="ivv"><thead><tr><th style="text-align:left">Variation / SKU</th><th>Segment</th><th>SKUs</th><th>Units</th><th>Physical stock</th>${S.ia?`<th>${esc(AL)}</th><th>%</th>`:""}<th>Older than 12 months</th><th>Over 24 months</th><th>Stock at risk</th><th style="text-align:left">Main warehouse</th><th>Last receipt</th></tr></thead><tbody>`;
+   GL.forEach((g,gi)=>{h+=`<tr class="vrow" data-g="${gi}" style="cursor:pointer"><td style="text-align:left"><span class="tg">&#9656;</span> ${esc(g.vr)}</td><td>${esc(BN[g.s])}</td><td>${g.it.length}</td>${td(g)}<td></td><td></td></tr>`;
+     for(const x of g.it.sort((p,q)=>q.sel-p.sel)){if(x.sel<0.5&&S.ia)continue;const L=IV.locs.filter(l=>l[4]===x.id&&(!S.rg||lrg(l[3])===S.rg)).sort((p,q)=>q[6]-p[6]);
+       h+=`<tr class="s sk g${gi}" style="display:none"><td style="text-align:left;padding-left:22px">${esc(x.id)} <span style="color:#888">${esc(x.n.slice(0,38))}</span></td><td></td><td></td>${td(x)}<td style="text-align:left">${L.length?esc(L[0][1])+(L.length>1?` (+${L.length-1})`:""):"-"}</td><td>${esc(x.lr)}</td></tr>`;}});
+   h+=`<tr class="T"><td style="text-align:left">Total (${GL.length} variations)</td><td></td><td>${GL.reduce((p,g)=>p+g.it.length,0)}</td>${td(tot)}<td></td><td></td></tr></tbody></table></div></div>`;}
   if(!S.rg){const EN={ONC:"Onco (ONC)",KGP:"KG Physio (KGP)",BOB:"Boba Inc (BOB)",TFL:"Tutti Frutti Direct (TFL)",HUS:"Heroes US (HUS)",HAP:"Heroes Australia (HAP)"};const f=ivF();const T=[0,0,0,0,0,0,0];
    h+=`<div class="blk"><h3>Reconciliation to the general ledger by legal entity</h3><div class="tw"><table><thead><tr><th>${sym()}k</th><th>Stock ledger</th><th>Amazon brands</th><th>Other segments</th><th>Provision journals</th><th>Stock ledger net of provision</th><th>120201 Inventory</th><th>Difference</th></tr></thead><tbody>`;
    for(const r of IV.rec){r.slice(1).forEach((v,i)=>T[i]+=v);h+=`<tr><td>${esc(EN[r[0]])}</td>${r.slice(1).map(v=>`<td>${fk(v*f)}</td>`).join("")}</tr>`;}
    h+=`<tr class="T"><td>Total</td>${T.map(v=>`<td>${fk(v*f)}</td>`).join("")}</tr></tbody></table></div></div>`;}
-  {const W=ivWh(segs,N);const cs=N?10:9;const tr=o=>`<td>${fk(o.v)}</td><td>${fk(o.old)}</td><td>${fk(o.o24)}</td><td>${fk(o.risk)}</td><td>${fp(o.v?o.risk/o.v:0)}</td><td>${o.n===undefined?"":fn(o.n)}</td>${N?`<td>${fk(o.out)}</td>`:""}`;
-   h+=`<div class="blk"><h3>Slow-moving stock by business segment, region and warehouse</h3><div class="tw"><table><thead><tr><th style="text-align:left">Warehouse</th><th>Type</th><th>Physical stock</th><th>Older than 12 months</th><th>Over 24 months</th><th>Stock at risk</th><th>At risk %</th><th>SKU lines at risk</th>${N?`<th>Outside ${esc(snm(N))}</th>`:""}</tr></thead><tbody>`;
-   const sm=a=>{const t={v:0,old:0,o24:0,risk:0,out:0,n:0};a.forEach(o=>{for(const k in t)t[k]+=o[k];});return t;};
-   for(const sg of segs){const WS=W.filter(w=>w.s===sg);if(!WS.length)continue;h+=`<tr class="b"><td style="text-align:left;font-family:Georgia" colspan="${cs}">${esc(BN[sg])}</td></tr>`;
-    for(const rg of [...new Set(WS.map(w=>w.rg))]){const A=WS.filter(w=>w.rg===rg);h+=`<tr class="s"><td style="text-align:left;font-weight:600" colspan="${cs}">${esc(rg)}</td></tr>`;
-     const top=A.filter(w=>w.risk>=1000||w.v>=25000);const rest=A.filter(w=>!top.includes(w));
-     for(const w of top)h+=`<tr class="s"><td style="text-align:left;padding-left:18px">${esc(w.ln)}</td><td>${esc(w.g)}</td>${tr(w)}</tr>`;
-     if(rest.length)h+=`<tr class="s"><td style="text-align:left;padding-left:18px">Other warehouses (${rest.length})</td><td>-</td>${tr(sm(rest))}</tr>`;
-     h+=`<tr class="t"><td style="text-align:left">${esc(BN[sg])}, ${esc(rg)}</td><td></td>${tr(sm(A))}</tr>`;}
-    h+=`<tr class="t"><td style="text-align:left">Total ${esc(BN[sg])}</td><td></td>${tr(sm(WS))}</tr><tr class="sp"><td colspan="${cs}"></td></tr>`;}
-   if(segs.length>1){for(const rg of [...new Set(W.map(w=>w.rg))])h+=`<tr class="s"><td style="text-align:left">Total ${esc(rg)}</td><td></td>${tr(sm(W.filter(w=>w.rg===rg)))}</tr>`;h+=`<tr class="T"><td style="text-align:left">Total</td><td></td>${tr(sm(W))}</tr>`;}h+=`</tbody></table></div></div>`;}
-  const RA=ivRisk(N);const R=RA.slice(0,25);
-  h+=`<div class="blk"><h3>SKUs with the most stock at risk</h3><div class="tw"><table><thead><tr><th>SKU</th><th style="text-align:left">Description</th><th>Segment</th><th>Units</th><th>Physical stock</th><th>Older than 12 months</th><th>FY27 demand units</th><th>Months of cover</th><th>Stock at risk</th>${S.rg?"":"<th>At risk EU &amp; UK</th><th>At risk US &amp; Other</th>"}<th style="text-align:left">Main warehouse</th><th>Last receipt</th>${N?`<th>${esc(snm(N))}</th>`:""}</tr></thead><tbody>`;
-  for(const x of R)h+=`<tr><td>${esc(x.id)}</td><td style="text-align:left">${esc(x.n.slice(0,44))}</td><td>${esc(BN[x.s])}</td><td>${fn(x.q)}</td><td>${fk(x.vv)}</td><td>${fk(x.old)}</td><td>${fn(x.d)}</td><td>${x.mc===null?"-":x.mc>99?"99+":x.mc.toFixed(1)}</td><td>${fk(x.risk)}</td>${S.rg?"":`<td>${fk(x.rE)}</td><td>${fk(x.rU)}</td>`}<td style="text-align:left">${esc(x.wh)}</td><td>${esc(x.lr)}</td>${N?`<td>${x.out?"Out":"Kept"}</td>`:""}</tr>`;
-  {const sm=(A,k)=>A.reduce((a,x)=>a+(x[k]||0),0);const rest=RA.slice(25);const tr_=(l,A,cl)=>`<tr class="${cl}"><td style="text-align:left" colspan="3">${l}</td><td>${fn(sm(A,"q"))}</td><td>${fk(sm(A,"vv"))}</td><td>${fk(sm(A,"old"))}</td><td>-</td><td>-</td><td>${fk(sm(A,"risk"))}</td>${S.rg?"":`<td>${fk(sm(A,"rE"))}</td><td>${fk(sm(A,"rU"))}</td>`}<td></td><td></td>${N?"<td></td>":""}</tr>`;
-   h+=tr_(`Top ${R.length} SKUs`,R,"t")+(rest.length?tr_(`Other SKUs at risk (${rest.length})`,rest,"s"):"")+tr_("Total stock at risk",RA,"T");}
-  h+=`</tbody></table></div></div>`;
-  $("main").innerHTML=h;{const b=$("ia");if(b)b.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.ia=+v.dataset.v;render();});}
+  $("main").innerHTML=h;{const b=$("ia");if(b)b.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.ia=+v.dataset.v;render();});const c=$("ivs");if(c)c.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.ivs=v.dataset.v;render();});const t=$("ivv");if(t)t.addEventListener("click",e=>{const r=e.target.closest("tr.vrow");if(!r)return;const on=r.dataset.o!=="1";r.dataset.o=on?"1":"0";r.querySelector(".tg").innerHTML=on?"&#9662;":"&#9656;";t.querySelectorAll("tr.g"+r.dataset.g).forEach(x=>x.style.display=on?"":"none");});}
   draws=[()=>bars("c1",AGE.map(a=>a.replace(" months","m").replace("Over 24m","24m+")),[{c:C.g,v:T.a}],{h:250}),()=>bars("c2",IV.gr.map(g=>g.replace(", China","")),[{c:C.gold,v:T.g}],{h:250})];
 }
 
@@ -692,18 +688,14 @@ async function excel(){
        const row=wi.getRow(rr);setv(row,["Total"]);for(let c=2;c<=8;c++){const L_=String.fromCharCode(64+c);row.getCell(c).value={formula:`SUM(${L_}${r0}:${L_}${rr-1})`};}style(row,"T",[NUM]);for(let c=7;c<=8;c++)wi.getColumn(c).width=14;}
       wi.getColumn(1).width=40;for(let i=2;i<=6;i++)wi.getColumn(i).width=14;}
     {const wk=sheet("Inventory by SKU",C.mint);const f=ivF();title(wk,"Inventory by SKU at "+IV.asof,`${cur}. Physical stock by business segment; aging by FIFO on receipts; FY27 demand = worst case budget units; rank = FY27 net revenue rank within brand.`);let rr=4;
-      hdr(wk,rr,["SKU","Description","Segment","Units",cur+" stock",...AGE,...IV.gr,...IV.rgn,"FY27 demand units","Months of cover","Covered by FY27 demand","Stock at risk","FY27 rank","Last receipt"]);rr++;
-      for(const x of ivItems()){const row=wk.getRow(rr);setv(row,[x.id,x.n,BN[x.s],x.q,x.v*f,...x.a.map(v=>v*f),...x.g.map(v=>v*f),...x.rg.map(v=>v*f),x.d,x.d>0?x.q/(x.d/12):null,x.cv*f,(x.d>0?x.v-x.cv:x.v)*f,x.r||null,x.lr]);
-        row.eachCell((c,i)=>{c.font=font;if(i>=4&&i<=23)c.numFmt=INT;if(i===24)c.numFmt='0.0;(0.0);"-"';if(i>=25&&i<=26)c.numFmt=INT;});rr++;}
-      wk.getColumn(1).width=22;wk.getColumn(2).width=40;for(let i=3;i<=28;i++)wk.getColumn(i).width=13;wk.views=[{showGridLines:false,state:"frozen",xSplit:1,ySplit:4}];wk.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:28}};}
+      hdr(wk,rr,["SKU","Description","Segment","Variation","Units",cur+" stock",...AGE,...IV.gr,...IV.rgn,"FY27 demand units","Months of cover","Covered by FY27 demand","Stock at risk","FY27 rank","Last receipt"]);rr++;
+      for(const x of ivItems()){const row=wk.getRow(rr);setv(row,[x.id,x.n,BN[x.s],x.vr||"",x.q,x.v*f,...x.a.map(v=>v*f),...x.g.map(v=>v*f),...x.rg.map(v=>v*f),x.d,x.d>0?x.q/(x.d/12):null,x.cv*f,(x.d>0?x.v-x.cv:x.v)*f,x.r||null,x.lr]);
+        row.eachCell((c,i)=>{c.font=font;if(i>=5&&i<=24)c.numFmt=INT;if(i===25)c.numFmt='0.0;(0.0);"-"';if(i>=26&&i<=27)c.numFmt=INT;});rr++;}
+      wk.getColumn(1).width=22;wk.getColumn(2).width=40;wk.getColumn(4).width=22;for(let i=5;i<=29;i++)wk.getColumn(i).width=13;wk.views=[{showGridLines:false,state:"frozen",xSplit:1,ySplit:4}];wk.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:29}};}
     {const wl=sheet("Inventory by location",C.mint);const f=ivF();title(wl,"Inventory by NetSuite location at "+IV.asof,`${cur}. Business segment by item.`);let rr=4;
       hdr(wl,rr,["Segment","Location","Location group","Region","Model region","SKU","Units",cur+" stock","Older than 12 months","Over 24 months","Stock at risk","FY27 demand units (SKU)","Months of cover (SKU)",...(S.n?["Outside "+snm(S.n)]:[])]);rr++;
       for(const x of ivLocRows(["BOB","BUG","TRU","BUZ"],S.n)){const row=wl.getRow(rr);setv(row,[BN[x.s],x.ln,x.g,IV.locs.find(l=>l[1]===x.ln)[3],x.rg,x.it,x.q,x.v,x.old,x.o24,x.risk,x.d,x.mc,...(S.n?[x.out?"Out":"Kept"]:[])]);row.eachCell((c,i)=>{c.font=font;if(i>=7&&i<=12)c.numFmt=INT;if(i===13)c.numFmt='0.0;(0.0);"-"';});rr++;}
       [12,40,18,14,14,22,10,12,12,12,12,12,12,10].forEach((w,i)=>wl.getColumn(i+1).width=w);wl.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:S.n?14:13}};}
-    {const wh=sheet("Slow moving by warehouse",C.mint);const f=ivF();title(wh,"Slow-moving stock by business segment, region and warehouse at "+IV.asof,`${cur}. Aging (FIFO) and stock at risk of each SKU split across its warehouses by stock value. Stock at risk = excess over 12 months of FY27 worst case demand + stock with no FY27 demand. ${S.rg?RGN[S.rg]:"All regions"}.`);let rr=4;
-      hdr(wh,rr,["Segment","Region","Warehouse","Type",cur+" stock","Older than 12 months","Over 24 months","Stock at risk","At risk %","SKU lines at risk",...(S.n?["Outside "+snm(S.n)]:[])]);rr++;
-      for(const w of ivWh(["BOB","BUG","TRU","BUZ"],S.n).sort((a,b)=>["BOB","BUG","TRU","BUZ"].indexOf(a.s)-["BOB","BUG","TRU","BUZ"].indexOf(b.s)||(a.rg<b.rg?-1:a.rg>b.rg?1:b.risk-a.risk))){const row=wh.getRow(rr);setv(row,[BN[w.s],w.rg,w.ln,w.g,w.v,w.old,w.o24,w.risk,w.v?w.risk/w.v:0,w.n,...(S.n?[w.out]:[])]);row.eachCell((c,i)=>{c.font=font;if(i>=5&&i<=8||i>=10)c.numFmt=INT;if(i===9)c.numFmt=PCT;});rr++;}
-      [12,14,40,18,12,12,12,12,10,10,12].forEach((w,i)=>wh.getColumn(i+1).width=w);wh.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:S.n?11:10}};wh.views=[{state:"frozen",ySplit:4,showGridLines:false}];}
     const buf=await wb.xlsx.writeBuffer();
     await save(`Amazon Lite FY27 scenarios ${cur}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   }catch(e){toast("Excel could not be prepared");}

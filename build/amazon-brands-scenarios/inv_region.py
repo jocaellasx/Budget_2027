@@ -30,3 +30,19 @@ I['bsR']=bsR
 json.dump(I,open('/tmp/w/data/inv.json','w'),separators=(',',':'))
 for r in 'EU':
     print(r,{s:round(v[r]/1e3) for s,v in segv.items()},{s:round(b['ext']/1e3) for s,b in bsR[r].items()})
+# Variation (product family) per item (Joanna 17-dic): budget field "Variation"; else by SKU prefix (first two code parts) of a budget SKU; else "Not in FY27 budget"
+A=json.load(open('/tmp/w/data/amz.json'));V={s['id']:s['v'] for s in A['skus'] if '|' not in s['id'] and s.get('v')}
+import collections
+PF=collections.defaultdict(collections.Counter)
+for k,v in V.items(): PF['-'.join(k.split('-')[:2])][v]+=1
+I=json.load(open('/tmp/w/data/inv.json'))
+nm=0
+for x in I['items']:
+    v=V.get(x['id'])
+    if not v:
+        c=PF.get('-'.join(x['id'].split('-')[:2]))
+        v=c.most_common(1)[0][0] if c else 'Not in FY27 budget'
+        if not c: nm+=x['v']
+    x['vr']=v
+json.dump(I,open('/tmp/w/data/inv.json','w'),separators=(',',':'))
+print('no variation',round(nm))
