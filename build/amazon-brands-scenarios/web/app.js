@@ -54,7 +54,7 @@ function splitN(bs,N,cu){
 }
 const NOTES=[
  ["Inventory","Physical stock at 30-Nov-26 by business segment (item brand, not legal entity): NetSuite MT - Stock Ledger at 30-Nov-26, ending quantity and value by item and location. Aging by FIFO against PO receipts and builds. Stock at risk = stock above 12 months of FY27 worst case demand plus stock with no FY27 demand. Balances from the 30-Nov-26 balance sheet in the US Reporting Book (same basis as the stock ledger), which ties to 120201 by entity after the provision journals. In transit and deposits: KGP = Buzz, BOB = Boba, ONC split by open POs; internal transit, pending Amazon and provision split by the entity's stock by segment; balances of other segments left out."],
- ["FY26 Actuals","Jan-Nov actuals, Dec reforecast (CIM 4+8). Jan-Sep from the Heroes portfolio dashboard (equal to NetSuite); Oct-Nov from the NetSuite P&L by brand (GBP; USD at 1.3316 Oct, 1.35 Nov). Opex excludes group costs: brand opex including central salaries, overheads and office leases charged to the brand."],
+ ["FY26 Actuals","Jan-Nov actuals, Dec reforecast (CIM 4+8). Jan-Oct from the Heroes portfolio dashboard (Oct 2026); Nov from the NetSuite P&L by brand (GBP; USD at 1.35). Opex = dashboard EBITDA excl. group costs lines (3PL to Other cost); central salaries, overheads and office leases are group costs and excluded."],
  ["All scenarios","FY27 Budget from Consolidated (70), split to SKU by Granular Output units; unit economics per unit as budget. Opening stock = NetSuite on hand 15-Dec less 16-31 Dec sales. Open NetSuite POs (raised from Jun-26, due from 15-Dec-26) arrive in Q1 by due date, paid in full 1 month before arrival (no supplier prepayments on them in NetSuite); overdue open POs (due before 15-Dec) ignored. Opening supplier prepayments = 0 (NetSuite). New POs from April to keep 4 months of cover. Payments: 30% deposit 3 months before arrival, 70% 1 month before, freight & duty on arrival. DSO Amazon 14, DTC 3, B2B 50 days."],
  ["Revenue cut","All FY27 scenarios start from FY26 net revenue x 2026 trend (NetSuite May-Oct yoy) less 20% for the reduced team: vs budget Boba -26%, Baby Uma -22%, Buzz -36%; Trunki budget -20% (team only, business model changed). Units and all variable costs to PC3 move with revenue."],
  ["Opex","Amazon brands view, all regions and EU & UK. FY27 opex from Beau (USD): 3PL & Warehouse 716k at 43.1m net revenue, scaled with revenue; all other opex fixed, same in every scenario. Central overheads: 500k buffer (all regions and EU & UK). EU & UK: salaries = org structure v2 + General Manager, insurance and other non-allocated COGS halved, rest unchanged. Below the line items (corporate support, severance, incentives) excluded."],
@@ -519,7 +519,7 @@ async function excel(){
     /* Explorer */
     const ex=sheet("Explorer",C.g);
     /* Scenarios */
-    const ws=sheet("Scenarios",C.g);title(ws,"FY27 scenarios to PC3",`${cur} thousands. FY26 = actuals Jan-Nov (NetSuite) + reforecast Dec (CIM 4+8); FY26 opex excludes group costs. Top N = SKUs ranked by FY27 net revenue within each brand; Top N P&L includes sell-through of existing stock of other SKUs (Stock ledger).`);
+    const ws=sheet("Scenarios",C.g);title(ws,"FY27 scenarios to PC3",`${cur} thousands. FY26 = actuals Jan-Nov (dashboard Jan-Oct, NetSuite Nov) + reforecast Dec (CIM 4+8); FY26 opex = EBITDA excl. group costs lines of the dashboard. Top N = SKUs ranked by FY27 net revenue within each brand; Top N P&L includes sell-through of existing stock of other SKUs (Stock ledger).`);
     let r=4;
     for(const b of BZ.map(x=>[x[0],x[1]+rl(),RB(x[2])])){
       const a26=agg26(b[2]);const sc=SC.map(s=>agg27(b[2],s[0]));const cols=[pl(a26.t),pl(aggBest(b[2]).t),pl(sc[0].t),...sc.slice(1).map(a=>pl(a.t)),pl(aggO(b[2]).t)];const r0=r;
@@ -626,7 +626,7 @@ async function excel(){
         if(all){W("Opex",x=>[x.e7.op,x.e8.op]);W("EBITDA",x=>[x.e7.g,x.e8.g],"T");}
         W("Inventory at year end",x=>[x.L7.inv[11],x.x.inv[3]]);W("Change in working capital",x=>[sum4(wcRows(x.L7).dwc),sum4(x.x.dwc)],"t");rr++;}
       w8.getColumn(1).width=28;for(let i=2;i<=9;i++)w8.getColumn(i).width=14;}
-    const wf=sheet("FY26 monthly",C.mint);title(wf,"FY26 Actuals by month",`${cur}, full values. Jan-Nov actuals: Jan-Sep Heroes portfolio dashboard (= NetSuite), Oct-Nov NetSuite P&L by brand; Dec reforecast (CIM 4+8). Opex excludes group costs.`);r=4;
+    const wf=sheet("FY26 monthly",C.mint);title(wf,"FY26 Actuals by month",`${cur}, full values. Jan-Nov actuals: Jan-Oct Heroes portfolio dashboard, Nov NetSuite P&L by brand; Dec reforecast (CIM 4+8). Opex excludes group costs (central salaries, overheads, office leases).`);r=4;
     const L6=["Net revenue","COGS","Commission","Fulfilment","FBA storage & other","Marketing"];
     for(const b of D.brands){wf.getCell(r,1).value=b[2];wf.getCell(r,1).font={name:"Georgia",size:12};r++;hdr(wf,r,[cur,...MN,"FY"]);r++;
       const m=D.f26[S.cu][b[0]].m;

@@ -1,4 +1,4 @@
-# FY26 = dashboard Jan-Sep (= NetSuite) + NetSuite 1195 Oct-Nov + CIM 4+8 Dec; P&L to PC3 + opex excl. group costs
+# FY26 = dashboard Jan-Oct (actuals) + NetSuite 1195 Nov + CIM 4+8 Dec; opex = dashboard rows 20-32 (EBITDA excl. group costs: central salaries/overheads/leases are group costs, excluded); P&L to PC3 + opex excl. group costs
 import json,pickle
 NS=json.load(open('/tmp/w/ns/pl_1195_octnov26.json'))
 RT={'2026-10':1.331641,'2026-11':1.35}
@@ -12,9 +12,9 @@ for cur in ['usd','gbp']:
         L=[g(8),g(9),g(12),g(13),g(14),g(17)]
         O=[g(r) for r in range(20,33)]  # 13 lines rows 20-32
         cs,co,cl=g(35),g(36),g(37)
-        O[1]=[a+c for a,c in zip(O[1],cs)];O[6]=[a+c for a,c in zip(O[6],cl)];O.append(co)
+        O.append([0]*12)
         chm=[g(62),g(63),g(64)]
-        for mi,mk in [(9,'2026-10'),(10,'2026-11')]:
+        for mi,mk in [(10,'2026-11')]:
             x=NS[mk][b];f=1 if cur=='gbp' else RT[mk]
             nr0=L[0][mi]
             for j,k in enumerate(['nr','cogs','comm','ful','sto','mkt']):L[j][mi]=x.get(k,0)*f
