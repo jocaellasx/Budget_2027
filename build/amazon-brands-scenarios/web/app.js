@@ -698,6 +698,7 @@ async function excel(){
       hdr(wl,rr,["Segment","Location","Location group","Region","Model region","SKU","Units",cur+" stock","Older than 12 months","Over 24 months","Stock at risk","FY27 demand units (SKU)","Months of cover (SKU)",...(S.n?["Outside "+snm(S.n)]:[])]);rr++;
       for(const x of ivLocRows(["BOB","BUG","TRU","BUZ"],S.n)){const row=wl.getRow(rr);setv(row,[BN[x.s],x.ln,x.g,IV.locs.find(l=>l[1]===x.ln)[3],x.rg,x.it,x.q,x.v,x.old,x.o24,x.risk,x.d,x.mc,...(S.n?[x.out?"Out":"Kept"]:[])]);row.eachCell((c,i)=>{c.font=font;if(i>=7&&i<=12)c.numFmt=INT;if(i===13)c.numFmt='0.0;(0.0);"-"';});rr++;}
       [12,40,18,14,14,22,10,12,12,12,12,12,12,10].forEach((w,i)=>wl.getColumn(i+1).width=w);wl.autoFilter={from:{row:4,column:1},to:{row:rr-1,column:S.n?14:13}};}
+    wb.eachSheet(w=>{const v=(w.views||[])[0]||{};if(v.state!=="frozen")w.views=[{...v,state:"frozen",xSplit:1,ySplit:4,showGridLines:v.showGridLines===undefined?false:v.showGridLines}];});
     const buf=await wb.xlsx.writeBuffer();
     await save(`Amazon Lite FY27 scenarios ${cur}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   }catch(e){toast("Excel could not be prepared");}
