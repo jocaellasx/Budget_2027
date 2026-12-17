@@ -8,7 +8,7 @@ const BZ=[["ALL","Amazon brands",["BOB","BUG","TRU","BUZ"]],["BAG","BAG",["BOB",
 const SC=[[0,"Budget worst case"],[100,"Top 100"],[50,"Top 50"],[20,"Top 20"]];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const CHN=["Amazon","DTC","B2B","Not by channel"];
-const S={v:"sc",bz:"ALL",n:0,cu:"usd",q:"",rg:"",em:0,ee:"ALL"};
+const S={v:"sc",bz:"ALL",n:0,cu:"usd",q:"",rg:"",em:0,ee:"ALL",ia:0};
 const RGN={"":"","E":"EU & UK","U":"US & Other"};
 const RB=bs=>S.rg?bs.map(b=>b+"|"+S.rg):bs;
 const rl=()=>S.rg?", "+RGN[S.rg]:"";
@@ -449,9 +449,14 @@ function vIv(){
   h+=`<div class="grid2"><div><h3>Aging</h3>${lg([{n:"Physical stock",c:C.g}])}<svg class="chart" id="c1"></svg></div><div><h3>Location</h3>${lg([{n:"Physical stock",c:C.gold}])}<svg class="chart" id="c2"></svg></div></div>`;
   h+=`<div class="grid2"><div class="blk"><h3>Aging by segment</h3><div class="tw"><table>${th}<tbody>`;
   AGE.forEach((a,i)=>{h+=row(a,x=>x.a[i],i>=3?"s":"");});h+=row("Physical stock",x=>x.v,"T")+row("Older than 12 months %",x=>x.v?(x.a[3]+x.a[4])/x.v:0,"p",fp);
-  h+=`</tbody></table></div></div><div class="blk"><h3>Location by segment</h3><div class="tw"><table>${th}<tbody>`;
-  IV.gr.forEach((g,i)=>{h+=row(g,x=>x.g[i],g==="Blocked stock"?"s":"");});h+=row("Physical stock",x=>x.v,"T");
-  h+=`<tr class="sp"><td colspan="${cols.length+1}"></td></tr>`;IV.rgn.forEach((g,i)=>{h+=row(g,x=>x.rg[i],"s");});
+  const IA=[["All",0],["Over 3 months",1],["Over 6 months",2],["Over 12 months",3],["Over 24 months",4]];
+  const LG={};{const f=ivF();for(const c of cols){const sg=c[0]==="T"?segs:[c[0]];const o_={g:IV.gr.map(()=>0),rg:IV.rgn.map(()=>0),v:0,all:0};
+    for(const x of ivItems().filter(x=>sg.includes(x.s))){const sh=x.v?x.a.slice(S.ia).reduce((a,b)=>a+b,0)/x.v:0;o_.v+=x.v*sh*f;o_.all+=x.v*f;x.g.forEach((v,i)=>o_.g[i]+=v*sh*f);x.rg.forEach((v,i)=>o_.rg[i]+=v*sh*f);}LG[c[0]]=o_;}}
+  const rowL=(l,fn,cl,fmt)=>`<tr class="${cl||""}"><td>${l}</td>${cols.map(c=>`<td>${(fmt||fk)(fn(LG[c[0]]))}</td>`).join("")}</tr>`;
+  h+=`</tbody></table></div></div><div class="blk"><h3>Location by segment${S.ia?", stock "+esc(IA[S.ia][0].toLowerCase()):""}</h3><div class="seg" id="ia" style="margin:2px 0 10px">${IA.map(a=>`<button data-v="${a[1]}" aria-pressed="${S.ia===a[1]}">${a[0]}</button>`).join("")}</div><div class="tw"><table>${th}<tbody>`;
+  IV.gr.forEach((g,i)=>{h+=rowL(g,x=>x.g[i],g==="Blocked stock"?"s":"");});h+=rowL(S.ia?"Total "+IA[S.ia][0].toLowerCase():"Physical stock",x=>x.v,"T");
+  if(S.ia)h+=rowL("% of physical stock",x=>x.all?x.v/x.all:0,"p",fp);
+  h+=`<tr class="sp"><td colspan="${cols.length+1}"></td></tr>`;IV.rgn.forEach((g,i)=>{h+=rowL(g,x=>x.rg[i],"s");});
   h+=`</tbody></table></div></div></div>`;
   if(!S.rg){const EN={ONC:"Onco (ONC)",KGP:"KG Physio (KGP)",BOB:"Boba Inc (BOB)",TFL:"Tutti Frutti Direct (TFL)",HUS:"Heroes US (HUS)",HAP:"Heroes Australia (HAP)"};const f=ivF();const T=[0,0,0,0,0,0,0];
    h+=`<div class="blk"><h3>Reconciliation to the general ledger by legal entity</h3><div class="tw"><table><thead><tr><th>${sym()}k</th><th>Stock ledger</th><th>Amazon brands</th><th>Other segments</th><th>Provision journals</th><th>Stock ledger net of provision</th><th>120201 Inventory</th><th>Difference</th></tr></thead><tbody>`;
@@ -474,7 +479,7 @@ function vIv(){
   {const sm=(A,k)=>A.reduce((a,x)=>a+(x[k]||0),0);const rest=RA.slice(25);const tr_=(l,A,cl)=>`<tr class="${cl}"><td style="text-align:left" colspan="3">${l}</td><td>${fn(sm(A,"q"))}</td><td>${fk(sm(A,"vv"))}</td><td>${fk(sm(A,"old"))}</td><td>-</td><td>-</td><td>${fk(sm(A,"risk"))}</td>${S.rg?"":`<td>${fk(sm(A,"rE"))}</td><td>${fk(sm(A,"rU"))}</td>`}<td></td><td></td>${N?"<td></td>":""}</tr>`;
    h+=tr_(`Top ${R.length} SKUs`,R,"t")+(rest.length?tr_(`Other SKUs at risk (${rest.length})`,rest,"s"):"")+tr_("Total stock at risk",RA,"T");}
   h+=`</tbody></table></div></div>`;
-  $("main").innerHTML=h;
+  $("main").innerHTML=h;{const b=$("ia");if(b)b.addEventListener("click",e=>{const v=e.target.closest("button");if(!v)return;S.ia=+v.dataset.v;render();});}
   draws=[()=>bars("c1",AGE.map(a=>a.replace(" months","m").replace("Over 24m","24m+")),[{c:C.g,v:T.a}],{h:250}),()=>bars("c2",IV.gr.map(g=>g.replace(", China","")),[{c:C.gold,v:T.g}],{h:250})];
 }
 
