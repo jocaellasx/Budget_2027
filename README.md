@@ -8,7 +8,7 @@ Código de los artefactos del budget FY2027 (TTBG Brands + Group). Cada carpeta 
 | Tutti Bambini FY2027 | `artifacts/tb` | 1797241182-aee9 | k GBP |
 | iL Tutto FY2027 | `artifacts/ilt` | 1797241183-f76b | GBP / AUD |
 | Management accounts mensuales (NetSuite, informe 1195) | `artifacts/management-accounts` | 1797326406-d698 | GBP / USD |
-| Amazon Lite FY27 scenarios (top 20/50/100 SKUs, hasta PC3) | `artifacts/amazon-brands-scenarios` | 1797497757-c55a | USD / GBP |
+| Amazon Lite FY27 scenarios (top 20/50/100 SKUs, hasta PC3) | `artifacts/amazon-brands-scenarios` | 1797497876-2190 | USD / GBP |
 
 Para ver uno en local con sus imágenes y datos (`smo_data.json`): `cd artifacts/smo && python3 -m http.server`.
 
