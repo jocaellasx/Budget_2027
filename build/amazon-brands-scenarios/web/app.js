@@ -255,6 +255,8 @@ function wcRows(o){
     cpo:qs(o.cash_po),cdep:qs(o.cash_dep),cbal:qs(o.cash_bal),cfd:qs(o.cash_fd),dwc:wc.map((v,i)=>v-(i?wc[i-1]:wc0)),dinv:inv.map((v,i)=>v-(i?inv[i-1]:o.open.v)),dar:ar.map((v,i)=>v-(i?ar[i-1]:o.open.ar)),dpre:pre.map((v,i)=>v-(i?pre[i-1]:o.open.pre))};
 }
 const sum4=a=>a.reduce((x,y)=>x+y,0);
+const COVK=[4,5,6,7];
+function covSens(bs){const f=S.cu==="usd"?1:1/FX;return COVK.map(k=>SC.map(s=>{const o=lagg(bs,s[0]).open;const w0=o.v+o.ar+o.pre;let inv=0,ar=0,pr=0;for(const b of bs){const x=(D.CS[k][String(s[0])]||{})[b];if(!x)continue;inv+=x[0]*f;ar+=x[1]*f;pr+=x[2]*f;}return{inv,dwc:inv+ar+pr-w0};}));}
 function vWc(){
   const b=biz(),bs=b[2];const all=SC.map(s=>wcRows(lagg(bs,s[0])));const i0=SC.findIndex(s=>s[0]===S.n);const r=all[i0];const nm="FY27 "+snm(S.n);
   const static_=SC.map(s=>pl(agg27b(bs,s[0]).t));
@@ -275,6 +277,9 @@ function vWc(){
   h+=`<div class="blk"><h3>Change in working capital by quarter, increase / (decrease)</h3><div class="tw"><table><thead><tr><th>${sym()}k</th>${QN.map(c=>`<th>${c}</th>`).join("")}<th>FY27</th></tr></thead><tbody>`;
   all.forEach((x,i)=>{h+=`<tr class="${i===i0?"b":""}"><td>${SC[i][1]}</td>${x.dwc.map(v=>`<td>${fk(v)}</td>`).join("")}<td>${fk(sum4(x.dwc))}</td></tr>`;});
   h+=`</tbody></table></div></div>`;
+  {const CS=covSens(bs);h+=`<div class="blk"><h3>New PO cover sensitivity, FY27</h3><div class="tw"><table><thead><tr class="grp"><th></th>${SC.map(s=>`<th colspan="2">${s[1]}</th>`).join("")}</tr><tr><th>Months of cover, ${sym()}k</th>${SC.map(()=>`<th>Inventory 31-Dec-27</th><th>Change in WC</th>`).join("")}</tr></thead><tbody>`;
+   CS.forEach((r,j)=>{h+=`<tr class="${COVK[j]===4?"b":""}"><td>${COVK[j]} months${COVK[j]===4?" (model)":""}</td>${r.map(x=>`<td>${fk(x.inv)}</td><td>${fk(x.dwc)}</td>`).join("")}</tr>`;});
+   h+=`</tbody></table></div></div>`;}
   h+=`<div class="blk"><h3>Scenarios vs Budget</h3><div class="tw"><table><thead><tr class="grp"><th></th><th colspan="2">Stock-constrained FY27</th><th colspan="2">Kept SKUs only</th><th colspan="3">Working capital</th><th></th></tr><tr><th>${sym()}k</th><th>Net revenue</th><th>PC3</th><th>PC3</th><th>Served</th><th>31-Dec</th><th>Q4</th><th>Release vs Budget</th><th>Cash vs Budget</th></tr></thead><tbody>`;
   all.forEach((x,i)=>{const p3=sum4(x.pc3),pb=sum4(all[0].pc3);const rel=all[0].wc[3]-x.wc[3];
     h+=`<tr class="${i===i0?"b":""}"><td>${SC[i][1]}</td><td>${fk(sum4(x.nr))}</td><td>${fk(p3)}</td><td>${fk(static_[i].pc3)}</td><td>${fp(sum4(x.dem)?sum4(x.sal)/sum4(x.dem):0)}</td><td>${fk(x.wc0)}</td><td>${fk(x.wc[3])}</td><td>${fk(rel)}</td><td>${fk(p3-pb+rel)}</td></tr>`;});
@@ -643,7 +648,10 @@ async function excel(){
       const L_=[["Demand (units)",null,x.dem,sum4(x.dem),INT],["Sold (units)",null,x.sal,sum4(x.sal),INT],["Net revenue",null,x.nr,sum4(x.nr),NUM],["PC3",null,x.pc3,sum4(x.pc3),NUM],["Closing stock (units)",o.open.u,x.clo,null,INT],["Inventory",o.open.v,x.inv,null,NUM],["Receivables",o.open.ar,x.ar,null,NUM],["Supplier prepayments",o.open.pre,x.pre,null,NUM],["Net working capital",x.wc0,x.wc,null,NUM],["Change in inventory",null,x.dinv,sum4(x.dinv),NUM],["Change in receivables",null,x.dar,sum4(x.dar),NUM],["Change in supplier prepayments",null,x.dpre,sum4(x.dpre),NUM],["Change in working capital",null,x.dwc,sum4(x.dwc),NUM],["Purchases cash out",null,x.cash.map(v=>-v),-sum4(x.cash),NUM]];
       for(const [l,o0,arr,fy,fm] of L_){const row=ww.getRow(r);setv(row,[l,o0,...arr,fy]);style(row,l==="Net working capital"||l==="PC3"||l==="Change in working capital"?"t":"",[fm]);r++;}
       r++;}}
-    ww.getColumn(1).width=32;for(let i=2;i<=7;i++)ww.getColumn(i).width=13;
+    for(const b of BZ.map(x=>[x[0],x[1]+rl(),RB(x[2])])){const CS=covSens(b[2]);ww.getCell(r,1).value=b[1]+", new PO cover sensitivity, FY27";ww.getCell(r,1).font={name:"Georgia",size:12};r++;
+      hdr(ww,r,["Months of cover, "+cur+" k",...SC.flatMap(s=>[s[1]+" inventory 31-Dec-27",s[1]+" change in WC"])]);r++;
+      CS.forEach((x,j)=>{const row=ww.getRow(r);setv(row,[COVK[j]+" months"+(COVK[j]===4?" (model)":""),...x.flatMap(y=>[y.inv,y.dwc])]);style(row,COVK[j]===4?"t":"",[NUM]);r++;});r++;}
+    ww.getColumn(1).width=32;for(let i=2;i<=9;i++)ww.getColumn(i).width=13;
     const wl=sheet("Stock ledger",C.sage);title(wl,"Stock ledger by SKU, quarterly units","Opening = NetSuite on hand 15-Dec less Dec sales. In = receipts (open POs + new POs).");
     hdr(wl,4,["Scenario","Brand","Rank","SKU","Description","Stock 15-Dec","Dec sales","Stock 31-Dec",...QN.flatMap(x=>[x+" in",x+" sold",x+" close"]),"Demand FY27","Lost FY27","Unit cost USD"]);r=5;
     for(const s of SC){for(const b of D.brands){for(const k of D.skus.filter(x=>x.b===RB([b[0]])[0]).sort((p,c)=>p.r-c.r)){const l=L.sku[k.id];if(!l)continue;const z_=l[String(s[0])];
